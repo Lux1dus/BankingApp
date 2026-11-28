@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.R
+import com.example.bankingapp.common.model.AccountType
 import com.example.bankingapp.common.model.BankAccount
 import com.example.bankingapp.common.utils.FormatAndSecurityUtils
 import com.google.android.material.button.MaterialButton
@@ -99,11 +100,10 @@ class DepositWithdrawActivity : AppCompatActivity() {
     private fun refreshAccountSpinner() {
         val selectedPos = spinnerAccounts.selectedItemPosition.coerceAtLeast(0)
         val repo = DemoSessionProvider.accountRepository
-        displayedAccounts = listOfNotNull(
-            repo.getAccountById("acc_checking_01"),
-            repo.getAccountById("acc_saving_01"),
-            repo.getAccountById("acc_frozen_03")
-        )
+        val userAccounts = repo.getAccountsByUserId(DemoSessionProvider.activeCustomerId())
+            .filter { it.accountType != AccountType.MORTGAGE }
+        val frozenDemo = repo.getAccountById("acc_frozen_03")
+        displayedAccounts = (userAccounts + listOfNotNull(frozenDemo)).distinctBy { it.accountId }
         val labels = displayedAccounts.map { acc ->
             val statusSuffix = if (!acc.canTransact()) " [${acc.status.name}]" else ""
             "${acc.accountType.name} (${acc.accountNumber}) — ${FormatAndSecurityUtils.formatVnd(acc.balance)}$statusSuffix"

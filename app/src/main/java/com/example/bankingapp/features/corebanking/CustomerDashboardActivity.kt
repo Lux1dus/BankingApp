@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.R
+import com.example.bankingapp.common.model.AccountType
 import com.example.bankingapp.common.utils.FormatAndSecurityUtils
 import com.example.bankingapp.features.security.EkycActivity
 import com.example.bankingapp.features.security.EkycStatus
@@ -23,11 +24,13 @@ import com.google.android.material.button.MaterialButton
 
 class CustomerDashboardActivity : AppCompatActivity() {
 
+    private lateinit var txtWelcome: TextView
+    private lateinit var tvCustomerRoleInfo: TextView
     private lateinit var tvEkycBadge: TextView
     private lateinit var tvCheckingBalance: TextView
     private lateinit var tvSavingBalance: TextView
+    private lateinit var tvMortgageSummary: TextView
     private lateinit var tvReceiverBalance: TextView
-    private lateinit var tvFrozenBalance: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,16 +48,20 @@ class CustomerDashboardActivity : AppCompatActivity() {
             return
         }
 
-        findViewById<TextView>(R.id.txtWelcome).text = "Xin chào, ${user.fullName}"
-        findViewById<TextView>(R.id.tvCustomerRoleInfo).text =
-            "Vai trò: Khách hàng • ID: ${user.userId} • Ngưỡng Biometric: 10,000,000 VNĐ"
-
+        txtWelcome = findViewById(R.id.txtWelcome)
+        tvCustomerRoleInfo = findViewById(R.id.tvCustomerRoleInfo)
         tvEkycBadge = findViewById(R.id.tvCustomerEkycBadge)
         tvCheckingBalance = findViewById(R.id.tvCheckingBalance)
         tvSavingBalance = findViewById(R.id.tvSavingBalance)
+        tvMortgageSummary = findViewById(R.id.tvMortgageSummary)
         tvReceiverBalance = findViewById(R.id.tvReceiverBalance)
-        tvFrozenBalance = findViewById(R.id.tvFrozenBalance)
 
+        findViewById<LinearLayout>(R.id.cardAccountManagement).setOnClickListener {
+            startActivity(Intent(this, AccountManagementActivity::class.java))
+        }
+        findViewById<LinearLayout>(R.id.cardCustomerProfile).setOnClickListener {
+            startActivity(Intent(this, CustomerProfileActivity::class.java))
+        }
         findViewById<LinearLayout>(R.id.cardDepositWithdraw).setOnClickListener {
             startActivity(Intent(this, DepositWithdrawActivity::class.java))
         }
@@ -88,23 +95,51 @@ class CustomerDashboardActivity : AppCompatActivity() {
     }
 
     private fun refreshDashboardData() {
-        val repo = DemoSessionProvider.accountRepository
-        val checking = repo.getAccountById("acc_checking_01")
-        val saving = repo.getAccountById("acc_saving_01")
-        val receiver = repo.getAccountById("acc_checking_02")
-        val frozen = repo.getAccountById("acc_frozen_03")
+        val user = AuthService.currentUser ?: return
+        txtWelcome.text = "Xin chào, ${user.fullName}"
+        tvCustomerRoleInfo.text =
+            "Vai trò: Khách hàng • ID: ${user.userId} • Ngưỡng Biometric: 10,000,000 VNĐ"
 
-        if (checking != null) {
-            tvCheckingBalance.text = "• Checking (${checking.accountNumber}): ${FormatAndSecurityUtils.formatVnd(checking.balance)}"
+        val accountService = DemoSessionProvider.accountService
+        val userAccounts = accountService.getAccountsByUserId(user.userId)
+        val checking = userAccounts.firstOrNull { it.accountType == AccountType.CHECKING }
+        val saving = userAccounts.firstOrNull { it.accountType == AccountType.SAVING }
+        val mortgage = userAccounts.firstOrNull { it.accountType == AccountType.MORTGAGE }
+        val receiver = accountService.getAccountById("acc_checking_02")
+
+        tvCheckingBalance.text = if (checking != null) {
+            "• Checking (${checking.accountNumber}): ${FormatAndSecurityUtils.formatVnd(checking.balance)}"
+        } else {
+            "• Checking: Chưa có tài khoản"
         }
+
         if (saving != null) {
-            tvSavingBalance.text = "• Saving (${saving.accountNumber}): ${FormatAndSecurityUtils.formatVnd(saving.balance)}"
+            val savingDetail = accountService.getSavingDetail(saving.accountId)
+            val rate = savingDetail?.let { accountService.getSavingRateById(it.rateId) }
+            val extra = if (savingDetail != null && rate != null) {
+                " (${rate.interestRate}%/năm | +${FormatAndSecurityUtils.formatVnd(savingDetail.monthlyProfit)}/tháng)"
+            } else {
+                ""
+            }
+            tvSavingBalance.text = "• Saving (${saving.accountNumber}): ${FormatAndSecurityUtils.formatVnd(saving.balance)}$extra"
+        } else {
+            tvSavingBalance.text = "• Saving: Chưa có sổ tiết kiệm"
         }
+
+        if (mortgage != null) {
+            val detail = accountService.getMortgageDetail(mortgage.accountId)
+            tvMortgageSummary.text = if (detail != null) {
+                val unit = if (detail.paymentFrequency == PaymentFrequency.MONTHLY) "tháng" else "2 tuần"
+                "• Mortgage (${mortgage.accountNumber}): Dư nợ ${FormatAndSecurityUtils.formatVnd(detail.remainingDebt)} | Trả ${FormatAndSecurityUtils.formatVnd(detail.paymentAmount)}/$unit"
+            } else {
+                "• Mortgage (${mortgage.accountNumber}): ${FormatAndSecurityUtils.formatVnd(mortgage.balance)}"
+            }
+        } else {
+            tvMortgageSummary.text = "• Mortgage: Không có khoản vay"
+        }
+
         if (receiver != null) {
             tvReceiverBalance.text = "• TK Nhận Mẫu - Trần Thị Bình (${receiver.accountNumber}): ${FormatAndSecurityUtils.formatVnd(receiver.balance)}"
-        }
-        if (frozen != null) {
-            tvFrozenBalance.text = "• TK Bị Khóa Demo (${frozen.accountNumber}): ${FormatAndSecurityUtils.formatVnd(frozen.balance)} [${frozen.status.name}]"
         }
 
         val latestEkyc = DemoSessionProvider.securityService.getLatestEkycForUser(DemoSessionProvider.activeCustomerId())

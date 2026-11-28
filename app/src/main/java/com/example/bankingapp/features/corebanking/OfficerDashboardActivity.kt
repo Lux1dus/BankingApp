@@ -47,6 +47,12 @@ class OfficerDashboardActivity : AppCompatActivity() {
         tvPendingEkycBadge = findViewById(R.id.tvPendingEkycBadge)
         tvOfficerStats = findViewById(R.id.tvOfficerStats)
 
+        findViewById<LinearLayout>(R.id.cardOfficerCustomerManagement).setOnClickListener {
+            startActivity(Intent(this, OfficerCustomerManagementActivity::class.java))
+        }
+        findViewById<LinearLayout>(R.id.cardOfficerSavingRates).setOnClickListener {
+            startActivity(Intent(this, OfficerSavingRatesActivity::class.java))
+        }
         findViewById<LinearLayout>(R.id.cardOfficerEkycReview).setOnClickListener {
             startActivity(Intent(this, OfficerEkycReviewActivity::class.java))
         }
@@ -80,10 +86,12 @@ class OfficerDashboardActivity : AppCompatActivity() {
         val pendingCount = DemoSessionProvider.securityService
             .getAllEkycList()
             .count { it.status == EkycStatus.PENDING }
+        val customerCount = AuthService.getAllCustomers().size
+        val rate12 = DemoSessionProvider.accountService.getSavingRateById("RATE_12M")?.interestRate ?: "6.5"
         val txCount = DemoSessionProvider.transactionService.getAllTransactions().size
         val logCount = DemoSessionProvider.securityService.getAuditLogs().size
 
-        tvPendingEkycBadge.text = "Chờ duyệt: $pendingCount"
+        tvPendingEkycBadge.text = "eKYC chờ duyệt: $pendingCount"
         if (pendingCount > 0) {
             tvPendingEkycBadge.setBackgroundResource(R.drawable.bg_badge_warning)
             tvPendingEkycBadge.setTextColor(ContextCompat.getColor(this, R.color.status_warning_text))
@@ -91,7 +99,9 @@ class OfficerDashboardActivity : AppCompatActivity() {
             tvPendingEkycBadge.setBackgroundResource(R.drawable.bg_badge_success)
             tvPendingEkycBadge.setTextColor(ContextCompat.getColor(this, R.color.status_success_text))
         }
-        tvOfficerStats.text = "Tổng số giao dịch: $txCount • Tổng nhật ký bảo mật: $logCount"
+        tvOfficerStats.text =
+            "Khách hàng: $customerCount • Lãi suất 12T: $rate12%/năm\n" +
+            "Giao dịch: $txCount • Nhật ký bảo mật: $logCount"
     }
 
     private fun goToLogin() {

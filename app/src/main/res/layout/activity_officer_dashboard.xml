@@ -28,7 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Vai trò: Bank Officer • Kiểm duyệt &amp; Giám sát Bảo mật"
+            android:text="Vai trò: Bank Officer • Core Banking &amp; Security Control"
             android:textColor="#EED6FF"
             android:textSize="13sp" />
     </LinearLayout>
@@ -62,7 +62,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Tổng quan hàng đợi kiểm duyệt"
+                        android:text="Tổng quan hệ thống ngân hàng"
                         android:textColor="@color/bank_text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -74,7 +74,7 @@
                         android:background="@drawable/bg_badge_warning"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="5dp"
-                        android:text="Chờ duyệt: 0"
+                        android:text="eKYC chờ duyệt: 0"
                         android:textColor="@color/status_warning_text"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -85,7 +85,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Tổng số giao dịch: 0 • Tổng nhật ký bảo mật: 0"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Khách hàng: 0 • Lãi suất 12T: 6.5%/năm\nGiao dịch: 0 • Nhật ký bảo mật: 0"
                     android:textColor="@color/bank_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -95,7 +96,74 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="8dp"
-                android:text="NGHIỆP VỤ BANK OFFICER"
+                android:text="CORE BANKING (KHÁCH HÀNG &amp; LÃI SUẤT)"
+                android:textColor="@color/bank_text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Card A: Customer Management -->
+            <LinearLayout
+                android:id="@+id/cardOfficerCustomerManagement"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_rounded"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="1. Quản lý Khách hàng (Tạo mới / Sửa / Mở TK)"
+                    android:textColor="@color/bank_teal"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Xem danh sách khách hàng, tạo khách hàng mới, sửa hồ sơ, khóa/mở và mở thêm tài khoản Checking/Saving/Mortgage."
+                    android:textColor="@color/bank_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Card B: Saving Rates -->
+            <LinearLayout
+                android:id="@+id/cardOfficerSavingRates"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card_rounded"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="2. Cập nhật Lãi suất Tiết kiệm (Saving Rates)"
+                    android:textColor="@color/bank_teal"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Điều chỉnh lãi suất các kỳ hạn 3/6/12/24 tháng và tự động tính lại lợi nhuận tháng của khách hàng."
+                    android:textColor="@color/bank_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="KIỂM DUYỆT BẢO MẬT &amp; GIÁM SÁT"
                 android:textColor="@color/bank_text_secondary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -114,7 +182,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="1. Duyệt hồ sơ eKYC Khách hàng"
+                    android:text="3. Duyệt hồ sơ eKYC Khách hàng"
                     android:textColor="@color/bank_accent"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -143,7 +211,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="2. Nhật ký Bảo mật (Security Audit Logs)"
+                    android:text="4. Nhật ký Bảo mật (Security Audit Logs)"
                     android:textColor="@color/bank_accent"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -172,7 +240,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="3. Giám sát Lịch sử Giao dịch Hệ thống"
+                    android:text="5. Giám sát Lịch sử Giao dịch Hệ thống"
                     android:textColor="@color/bank_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />

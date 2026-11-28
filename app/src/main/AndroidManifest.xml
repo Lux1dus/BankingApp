@@ -28,6 +28,18 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".features.corebanking.CustomerProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.corebanking.AccountManagementActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.corebanking.OfficerCustomerManagementActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.corebanking.OfficerSavingRatesActivity"
+            android:exported="false" />
+        <activity
             android:name=".MainActivity"
             android:exported="false" />
         <activity

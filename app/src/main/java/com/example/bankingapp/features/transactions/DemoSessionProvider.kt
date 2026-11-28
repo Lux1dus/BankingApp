@@ -3,6 +3,7 @@ package com.example.bankingapp.features.transactions
 import com.example.bankingapp.common.model.Transaction
 import com.example.bankingapp.common.model.TransactionStatus
 import com.example.bankingapp.common.model.TransactionType
+import com.example.bankingapp.features.corebanking.AccountService
 import com.example.bankingapp.features.corebanking.AuthService
 import com.example.bankingapp.features.security.EkycStatus
 import com.example.bankingapp.features.security.EkycVerification
@@ -10,8 +11,8 @@ import com.example.bankingapp.features.security.SecurityService
 import java.math.BigDecimal
 
 /**
- * Singleton state holder enabling Member 2's Security & Transaction screens
- * to share consistent in-memory mock balances, eKYC statuses, transactions, and audit logs.
+ * Singleton state holder enabling Member 1 & Member 2 screens
+ * to share consistent in-memory mock balances, accounts, eKYC statuses, transactions, and audit logs.
  */
 object DemoSessionProvider {
 
@@ -28,6 +29,7 @@ object DemoSessionProvider {
 
     val accountRepository: MockAccountRepository = MockAccountRepository()
     val securityService: SecurityService = SecurityService()
+    val accountService: AccountService = AccountService(accountRepository, securityService)
     val transactionService: TransactionService = TransactionService(accountRepository, securityService)
 
     init {
@@ -36,8 +38,10 @@ object DemoSessionProvider {
 
     @Synchronized
     fun resetDemoData() {
+        AuthService.resetDefaultUsers()
         accountRepository.resetDemoAccounts()
         securityService.clearAll()
+        accountService.resetCoreBankingData()
         transactionService.clearAll()
         seedInitialDemoData()
     }
