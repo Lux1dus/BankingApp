@@ -389,6 +389,10 @@ class UtilitiesActivity : AppCompatActivity() {
                         setBackgroundResource(R.drawable.bg_badge_error)
                         setTextColor(ContextCompat.getColor(this@UtilitiesActivity, R.color.status_error_text))
                     }
+                    UtilityOrderStatus.REFUNDED -> {
+                        setBackgroundResource(R.drawable.bg_badge_purple)
+                        setTextColor(ContextCompat.getColor(this@UtilitiesActivity, R.color.status_purple_text))
+                    }
                     else -> {
                         setBackgroundResource(R.drawable.bg_badge_warning)
                         setTextColor(ContextCompat.getColor(this@UtilitiesActivity, R.color.status_warning_text))

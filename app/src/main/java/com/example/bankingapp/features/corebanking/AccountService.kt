@@ -319,6 +319,32 @@ class AccountService(
         return balance.multiply(annualRatePercent).divide(BigDecimal("1200"), 0, RoundingMode.HALF_UP)
     }
 
+    @Synchronized
+    fun updateAccountStatus(accountId: String, status: AccountStatus, officerId: String): BankAccount? {
+        val updated = accountRepository.updateAccountStatus(accountId, status) ?: return null
+        securityService.logEvent(
+            actorId = officerId,
+            action = "ACCOUNT_STATUS_UPDATED",
+            entity = "accounts",
+            entityId = accountId,
+            status = status.name,
+            details = "Bank Officer ($officerId) cập nhật trạng thái tài khoản ${updated.accountNumber} (${updated.ownerName}) thành ${status.name}"
+        )
+        return updated
+    }
+
+    @Synchronized
+    fun syncSavingProfitForAccount(accountId: String, currentBalance: BigDecimal) {
+        val detail = savingDetails[accountId] ?: return
+        val rate = savingRates[detail.rateId] ?: return
+        val newProfit = calculateMonthlyProfit(currentBalance, rate.interestRate)
+        if (newProfit.compareTo(detail.monthlyProfit) != 0) {
+            val updated = detail.copy(monthlyProfit = newProfit)
+            savingDetails[accountId] = updated
+            onSavingDetailSaved?.invoke(updated)
+        }
+    }
+
     override fun getAccountById(accountId: String): BankAccount? = accountRepository.getAccountById(accountId)
 
     override fun getAccountByNumber(accNum: String): BankAccount? = accountRepository.getAccountByNumber(accNum)

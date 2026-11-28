@@ -1,6 +1,7 @@
 package com.example.bankingapp.features.transactions
 
 import com.example.bankingapp.common.db.BankingDatabaseStore
+import com.example.bankingapp.common.model.AccountType
 import com.example.bankingapp.common.model.Transaction
 import com.example.bankingapp.common.model.TransactionStatus
 import com.example.bankingapp.common.model.TransactionType
@@ -66,7 +67,14 @@ object DemoSessionProvider {
                 accountRepository.updateOwnerNameForUser(user.userId, user.fullName)
             }
         }
-        accountRepository.onAccountSaved = { acc -> if (!isHydrating) dbStore?.upsertAccount(acc) }
+        accountRepository.onAccountSaved = { acc ->
+            if (!isHydrating) {
+                dbStore?.upsertAccount(acc)
+                if (acc.accountType == AccountType.SAVING) {
+                    accountService.syncSavingProfitForAccount(acc.accountId, acc.balance)
+                }
+            }
+        }
         accountService.onSavingRateSaved = { rate -> if (!isHydrating) dbStore?.upsertSavingRate(rate) }
         accountService.onSavingDetailSaved = { detail -> if (!isHydrating) dbStore?.upsertSavingDetail(detail) }
         accountService.onMortgageDetailSaved = { detail -> if (!isHydrating) dbStore?.upsertMortgageDetail(detail) }

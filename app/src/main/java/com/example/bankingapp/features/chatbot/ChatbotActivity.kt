@@ -16,6 +16,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.R
 import com.example.bankingapp.features.corebanking.AccountManagementActivity
+import com.example.bankingapp.features.corebanking.CustomerProfileActivity
 import com.example.bankingapp.features.navigation.BranchMapActivity
 import com.example.bankingapp.features.security.EkycActivity
 import com.example.bankingapp.features.transactions.DemoSessionProvider
@@ -192,6 +193,7 @@ class ChatbotActivity : AppCompatActivity() {
             "app://transactions/transfer" -> Intent(this, TransferActivity::class.java)
             "app://navigation/branches" -> Intent(this, BranchMapActivity::class.java)
             "app://accounts/manage" -> Intent(this, AccountManagementActivity::class.java)
+            "app://profile" -> Intent(this, CustomerProfileActivity::class.java)
             "app://security/ekyc" -> Intent(this, EkycActivity::class.java)
             else -> null
         }

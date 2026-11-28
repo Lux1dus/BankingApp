@@ -3,9 +3,11 @@ package com.example.bankingapp.features.transactions
 import com.example.bankingapp.common.model.Transaction
 import com.example.bankingapp.common.model.TransactionStatus
 import com.example.bankingapp.common.model.TransactionType
+import com.example.bankingapp.common.model.UserStatus
 import com.example.bankingapp.common.repository.AccountRepository
 import com.example.bankingapp.common.repository.TransactionRepository
 import com.example.bankingapp.common.utils.FormatAndSecurityUtils
+import com.example.bankingapp.features.corebanking.AuthService
 import com.example.bankingapp.features.security.EkycStatus
 import com.example.bankingapp.features.security.OtpStatus
 import com.example.bankingapp.features.security.SecurityService
@@ -49,6 +51,14 @@ class TransactionService(
             return TransactionValidationResult(
                 isValid = false,
                 errorMessage = "Số tiền vượt hạn mức tối đa ${FormatAndSecurityUtils.formatVnd(singleTransactionLimit)}/lần"
+            )
+        }
+
+        val owner = AuthService.getUserById(tx.userId)
+        if (owner != null && owner.status == UserStatus.LOCKED) {
+            return TransactionValidationResult(
+                isValid = false,
+                errorMessage = "Tài khoản người dùng đang bị khóa (${owner.status.name})"
             )
         }
 
@@ -115,6 +125,13 @@ class TransactionService(
                 }
                 if (!targetAcc.canTransact()) {
                     return TransactionValidationResult(false, "Tài khoản nhận ${targetAcc.accountNumber} đang bị khóa (${targetAcc.status})")
+                }
+                val targetOwner = AuthService.getUserById(targetAcc.userId)
+                if (targetOwner != null && targetOwner.status == UserStatus.LOCKED) {
+                    return TransactionValidationResult(
+                        false,
+                        "Người nhận (${targetAcc.ownerName}) hiện đang bị khóa tài khoản"
+                    )
                 }
                 TransactionValidationResult(true)
             }
@@ -454,6 +471,12 @@ class TransactionService(
 
     @Synchronized
     override fun refundTransaction(txId: String, reason: String): Boolean {
+        val defaultActor = transactions[txId]?.userId ?: "SYSTEM"
+        return refundTransactionByActor(txId, reason, defaultActor)
+    }
+
+    @Synchronized
+    fun refundTransactionByActor(txId: String, reason: String, actorId: String): Boolean {
         val original = transactions[txId] ?: return false
         if (original.status != TransactionStatus.COMPLETED) return false
 
@@ -492,12 +515,12 @@ class TransactionService(
         saveTransaction(refundTx)
 
         securityService.logEvent(
-            actorId = original.userId,
+            actorId = actorId,
             action = "TX_REFUNDED",
             entity = "transactions",
             entityId = txId,
             status = "REFUNDED",
-            details = "Hoàn tiền giao dịch $txId (${FormatAndSecurityUtils.formatVnd(original.amount)}). Lý do: $reason"
+            details = "Hoàn tiền giao dịch $txId (${FormatAndSecurityUtils.formatVnd(original.amount)}) bởi $actorId. Lý do: $reason"
         )
         return true
     }

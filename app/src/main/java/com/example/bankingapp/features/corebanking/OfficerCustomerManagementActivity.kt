@@ -16,7 +16,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.R
+import com.example.bankingapp.common.model.AccountStatus
 import com.example.bankingapp.common.model.AccountType
+import com.example.bankingapp.common.model.BankAccount
 import com.example.bankingapp.common.model.User
 import com.example.bankingapp.common.model.UserStatus
 import com.example.bankingapp.common.utils.FormatAndSecurityUtils
@@ -168,25 +170,36 @@ class OfficerCustomerManagementActivity : AppCompatActivity() {
                 orientation = LinearLayout.HORIZONTAL
             }
             val btnEdit = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                text = "Sửa thông tin"
-                textSize = 12f
+                text = "Sửa"
+                textSize = 11f
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginEnd = (6 * dp).toInt()
+                    marginEnd = (4 * dp).toInt()
                 }
                 setOnClickListener { showEditCustomerDialog(customer) }
             }
             val btnOpenAcc = MaterialButton(this).apply {
-                text = "+ Mở tài khoản"
-                textSize = 12f
+                text = "+ Mở TK"
+                textSize = 11f
                 setBackgroundColor(ContextCompat.getColor(this@OfficerCustomerManagementActivity, R.color.bank_primary))
                 setTextColor(ContextCompat.getColor(this@OfficerCustomerManagementActivity, R.color.white))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginStart = (6 * dp).toInt()
+                    marginStart = (4 * dp).toInt()
+                    marginEnd = (4 * dp).toInt()
                 }
                 setOnClickListener { showOpenAccountDialog(customer) }
             }
+            val btnAccountState = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                text = "Khóa/Mở TK"
+                textSize = 11f
+                isEnabled = accounts.isNotEmpty()
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = (4 * dp).toInt()
+                }
+                setOnClickListener { showToggleAccountStatusDialog(customer, accounts) }
+            }
             btnRow.addView(btnEdit)
             btnRow.addView(btnOpenAcc)
+            btnRow.addView(btnAccountState)
             card.addView(btnRow)
 
             containerCustomers.addView(card)
@@ -366,6 +379,43 @@ class OfficerCustomerManagementActivity : AppCompatActivity() {
                     renderCustomers()
                 } catch (e: IllegalArgumentException) {
                     Toast.makeText(this, "Lỗi: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
+    }
+
+    private fun showToggleAccountStatusDialog(customer: User, accounts: List<BankAccount>) {
+        val labels = accounts.map { acc ->
+            val nextAction = if (acc.status == AccountStatus.ACTIVE) "→ Khóa (FROZEN)" else "→ Mở khóa (ACTIVE)"
+            "${acc.accountType.name} (${acc.accountNumber}) [${acc.status.name}] $nextAction"
+        }.toTypedArray()
+        var selectedIdx = 0
+
+        AlertDialog.Builder(this)
+            .setTitle("Khóa / Mở tài khoản của ${customer.fullName}")
+            .setSingleChoiceItems(labels, 0) { _, which ->
+                selectedIdx = which
+            }
+            .setPositiveButton("Xác nhận đổi trạng thái") { _, _ ->
+                val targetAcc = accounts.getOrNull(selectedIdx) ?: return@setPositiveButton
+                val nextStatus = if (targetAcc.status == AccountStatus.ACTIVE) {
+                    AccountStatus.FROZEN
+                } else {
+                    AccountStatus.ACTIVE
+                }
+                val updated = DemoSessionProvider.accountService.updateAccountStatus(
+                    accountId = targetAcc.accountId,
+                    status = nextStatus,
+                    officerId = DemoSessionProvider.activeOfficerId()
+                )
+                if (updated != null) {
+                    Toast.makeText(
+                        this,
+                        "Đã đổi trạng thái ${updated.accountNumber} thành ${updated.status.name}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    renderCustomers()
                 }
             }
             .setNegativeButton("Hủy", null)

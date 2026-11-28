@@ -159,6 +159,15 @@ class MockAccountRepository : AccountRepository {
     fun getUserById(userId: String): User? = AuthService.getUserById(userId)
 
     @Synchronized
+    fun updateAccountStatus(accountId: String, status: AccountStatus): BankAccount? {
+        val existing = accounts[accountId] ?: return null
+        val updated = existing.copy(status = status)
+        accounts[accountId] = updated
+        onAccountSaved?.invoke(updated)
+        return updated
+    }
+
+    @Synchronized
     fun updateOwnerNameForUser(userId: String, newFullName: String) {
         accounts.values.filter { it.userId == userId }.forEach { acc ->
             if (acc.ownerName != newFullName) {

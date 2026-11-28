@@ -203,7 +203,11 @@ class TransactionHistoryActivity : AppCompatActivity() {
             // Amount
             val sign = when (tx.transactionType) {
                 TransactionType.DEPOSIT -> "+"
-                TransactionType.REFUND -> if (tx.targetAccountId != null) "+" else "-"
+                TransactionType.REFUND -> when {
+                    isOfficer -> if (tx.targetAccountId != null) "+" else "-"
+                    tx.targetAccountId != null && tx.targetAccountId in userAccountIds -> "+"
+                    else -> "-"
+                }
                 TransactionType.INTERNAL_TRANSFER ->
                     if (!isOfficer && tx.targetAccountId in userAccountIds && tx.sourceAccountId !in userAccountIds) "+" else "-"
                 else -> "-"
@@ -259,7 +263,8 @@ class TransactionHistoryActivity : AppCompatActivity() {
                         topMargin = (8 * dp).toInt()
                     }
                     setOnClickListener {
-                        val ok = txService.refundTransaction(tx.transactionId, "Kiểm thử hoàn tiền Demo")
+                        val actor = currentUser?.userId ?: activeCustomerId
+                        val ok = txService.refundTransactionByActor(tx.transactionId, "Kiểm thử hoàn tiền Demo", actor)
                         if (ok) {
                             Toast.makeText(this@TransactionHistoryActivity, "Đã hoàn tiền giao dịch ${tx.transactionId}", Toast.LENGTH_SHORT).show()
                             renderList()

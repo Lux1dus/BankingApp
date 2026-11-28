@@ -47,7 +47,7 @@ class CustomerDashboardActivity : AppCompatActivity() {
         }
 
         val user = AuthService.currentUser
-        if (user == null) {
+        if (user == null || user.isOfficer()) {
             goToLogin()
             return
         }
@@ -128,7 +128,8 @@ class CustomerDashboardActivity : AppCompatActivity() {
         val receiver = accountService.getAccountById(sampleReceiverId)
 
         tvCheckingBalance.text = if (checking != null) {
-            "• Checking (${checking.accountNumber}): ${FormatAndSecurityUtils.formatVnd(checking.balance)}"
+            val statusSuffix = if (!checking.canTransact()) " [${checking.status.name}]" else ""
+            "• Checking (${checking.accountNumber}): ${FormatAndSecurityUtils.formatVnd(checking.balance)}$statusSuffix"
         } else {
             "• Checking: Chưa có tài khoản"
         }

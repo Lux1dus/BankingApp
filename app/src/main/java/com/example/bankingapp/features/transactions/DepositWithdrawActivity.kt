@@ -102,7 +102,7 @@ class DepositWithdrawActivity : AppCompatActivity() {
         val repo = DemoSessionProvider.accountRepository
         val userAccounts = repo.getAccountsByUserId(DemoSessionProvider.activeCustomerId())
             .filter { it.accountType != AccountType.MORTGAGE }
-        val frozenDemo = repo.getAccountById("acc_frozen_03")
+        val frozenDemo = repo.getAccountById("acc_frozen_03")?.takeIf { !it.canTransact() }
         displayedAccounts = (userAccounts + listOfNotNull(frozenDemo)).distinctBy { it.accountId }
         val labels = displayedAccounts.map { acc ->
             val statusSuffix = if (!acc.canTransact()) " [${acc.status.name}]" else ""

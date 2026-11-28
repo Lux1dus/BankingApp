@@ -35,7 +35,7 @@ class OfficerDashboardActivity : AppCompatActivity() {
         }
 
         val user = AuthService.currentUser
-        if (user == null) {
+        if (user == null || !user.isOfficer()) {
             goToLogin()
             return
         }

@@ -131,6 +131,9 @@ class ChatbotService(
                 "PAY_ELECTRICITY" to """{"serviceType":"ELECTRICITY"}"""
             q.contains("nước") ->
                 "PAY_WATER" to """{"serviceType":"WATER"}"""
+            q.contains("chi nhánh") || q.contains("atm") || q.contains("bản đồ") ||
+                q.contains("đường đi") || q.contains("gần nhất") ->
+                "FIND_NEAREST_BRANCH" to """{"mode":"walking"}"""
             q.contains("nạp tiền vào") || q.contains("nạp tiền tài khoản") || q.contains("nạp tài khoản") ||
                 q.contains("rút tiền") || (q.contains("nạp tiền") && !q.contains("điện thoại") && !q.contains("đt")) ->
                 "DEPOSIT_WITHDRAW" to """{"flow":"deposit_withdraw"}"""
@@ -152,10 +155,11 @@ class ChatbotService(
                 "VIEW_ACCOUNTS" to """{"scope":"all"}"""
             q.contains("giao dịch") || q.contains("lịch sử") || q.contains("tháng") ->
                 "VIEW_MONTHLY_TRANSACTIONS" to """{"period":"CURRENT_MONTH"}"""
-            q.contains("chi nhánh") || q.contains("atm") || q.contains("đường") || q.contains("bản đồ") || q.contains("gần nhất") ->
-                "FIND_NEAREST_BRANCH" to """{"mode":"walking"}"""
             q.contains("ekyc") || q.contains("định danh") || q.contains("cccd") ->
                 "CHECK_EKYC" to """{"scope":"ekyc"}"""
+            q.contains("hồ sơ") || q.contains("profile") || q.contains("cá nhân") ||
+                q.contains("đổi tên") || q.contains("đổi số điện thoại") ->
+                "VIEW_PROFILE" to """{"scope":"profile"}"""
             else -> "GENERAL_HELP" to "{}"
         }
     }
@@ -214,6 +218,10 @@ class ChatbotService(
                 "ACT_EKYC", ChatActionType.NAVIGATE, "app://security/ekyc",
                 entitiesJson, "Kiểm tra Hồ sơ eKYC"
             )
+            "VIEW_PROFILE" -> ChatbotAction(
+                "ACT_PROFILE", ChatActionType.NAVIGATE, "app://profile",
+                entitiesJson, "Mở Hồ sơ Cá nhân"
+            )
             else -> null
         }
     }
@@ -260,17 +268,26 @@ class ChatbotService(
                 val accounts = accountRepository.getAccountsByUserId(userId)
                 val checking = accounts.firstOrNull { it.accountType == AccountType.CHECKING }
                 val saving = accounts.firstOrNull { it.accountType == AccountType.SAVING }
+                val mortgage = accounts.firstOrNull { it.accountType == AccountType.MORTGAGE }
+                val mortgageDetail = mortgage?.let { accountService.getMortgageDetail(it.accountId) }
                 val rate12 = accountService.getSavingRateById("RATE_12M")?.interestRate
                 val checkingStr = checking?.let { FormatAndSecurityUtils.formatVnd(it.balance) } ?: "Chưa có"
                 val savingStr = saving?.let { FormatAndSecurityUtils.formatVnd(it.balance) } ?: "Chưa có"
-                "Thông tin tài khoản hiện tại:\n• Checking: $checkingStr\n• Saving: $savingStr (Lãi suất 12T: ${rate12 ?: "6.5"}%/năm). Nhấn nút bên dưới để xem chi tiết cả Mortgage!"
+                val mortgageLine = if (mortgageDetail != null) {
+                    "\n• Mortgage: Dư nợ ${FormatAndSecurityUtils.formatVnd(mortgageDetail.remainingDebt)} (Trả góp ${FormatAndSecurityUtils.formatVnd(mortgageDetail.paymentAmount)} / ${mortgageDetail.paymentFrequency.name})"
+                } else {
+                    ""
+                }
+                "Thông tin tài khoản hiện tại:\n• Checking: $checkingStr\n• Saving: $savingStr (Lãi suất 12T: ${rate12 ?: "6.5"}%/năm)$mortgageLine\nNhấn nút bên dưới để xem chi tiết!"
             }
             "CHECK_EKYC" -> {
                 val latest = securityService.getLatestEkycForUser(userId)
                 "Trạng thái hồ sơ eKYC của bạn hiện tại: ${latest?.status?.name ?: "CHƯA NỘP"}. Nhấn nút bên dưới để xem chi tiết!"
             }
+            "VIEW_PROFILE" ->
+                "Bạn có thể xem và cập nhật họ tên, email và số điện thoại trong mục Hồ sơ Cá nhân. Nhấn nút bên dưới để mở ngay!"
             else ->
-                "Tôi chưa rõ yêu cầu này, bạn hãy thử hỏi: 'Thanh toán tiền điện', 'Nạp điện thoại', 'Xem giao dịch tháng', 'Số dư tài khoản', 'Đặt vé máy bay', hoặc 'Chi nhánh gần nhất'."
+                "Tôi chưa rõ yêu cầu này, bạn hãy thử hỏi: 'Thanh toán tiền điện', 'Nạp điện thoại', 'Nạp tiền vào tài khoản', 'Xem giao dịch tháng', 'Số dư tài khoản', 'Sửa hồ sơ cá nhân', hoặc 'Chi nhánh gần nhất'."
         }
     }
 }
