@@ -532,9 +532,28 @@ class TransactionService(
     @Synchronized
     override fun updateTransactionStatus(txId: String, status: TransactionStatus): Boolean {
         val existing = transactions[txId] ?: return false
-        val updated = existing.copy(status = status)
+        val isNowTerminal = status in setOf(
+            TransactionStatus.COMPLETED,
+            TransactionStatus.FAILED,
+            TransactionStatus.CANCELLED,
+            TransactionStatus.REFUNDED
+        )
+        val updated = existing.copy(
+            status = status,
+            completedAt = if (isNowTerminal && existing.completedAt == null) System.currentTimeMillis() else existing.completedAt
+        )
         transactions[txId] = updated
         onTransactionSaved?.invoke(updated)
+        if (status == TransactionStatus.CANCELLED) {
+            securityService.logEvent(
+                actorId = existing.userId,
+                action = "TX_CANCELLED",
+                entity = "transactions",
+                entityId = txId,
+                status = "CANCELLED",
+                details = "Người dùng hủy giao dịch ${existing.transactionType.name} ở bước xác nhận thông tin"
+            )
+        }
         if (updated.isTerminalState()) {
             onTerminalStatusChanged?.invoke(updated)
         }

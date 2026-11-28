@@ -19,6 +19,7 @@ import com.example.bankingapp.R
 import com.example.bankingapp.common.model.AccountType
 import com.example.bankingapp.common.model.BankAccount
 import com.example.bankingapp.common.utils.FormatAndSecurityUtils
+import com.example.bankingapp.common.utils.UiFilterHelper
 import com.google.android.material.button.MaterialButton
 
 class TransferActivity : AppCompatActivity() {
@@ -80,8 +81,19 @@ class TransferActivity : AppCompatActivity() {
             }
         })
 
-        findViewById<MaterialButton>(R.id.btnSampleInternalValid).setOnClickListener {
-            etInternalTargetAcc.setText("1001000999888")
+        val defaultValidTarget = if (DemoSessionProvider.activeCustomerId() == "user_cust_02") {
+            "1001000123456"
+        } else {
+            "1001000999888"
+        }
+        etInternalTargetAcc.setText(defaultValidTarget)
+
+        val btnSampleValid = findViewById<MaterialButton>(R.id.btnSampleInternalValid)
+        if (DemoSessionProvider.activeCustomerId() == "user_cust_02") {
+            btnSampleValid.text = "Hợp lệ\n(123456)"
+        }
+        btnSampleValid.setOnClickListener {
+            etInternalTargetAcc.setText(defaultValidTarget)
             tvValidationError.visibility = View.GONE
         }
         findViewById<MaterialButton>(R.id.btnSampleInternalFrozen).setOnClickListener {
@@ -161,18 +173,13 @@ class TransferActivity : AppCompatActivity() {
     private fun switchMode(external: Boolean) {
         isExternalMode = external
         tvValidationError.visibility = View.GONE
+        val modeButtons = listOf(btnModeInternal, btnModeExternal)
         if (!external) {
-            btnModeInternal.setBackgroundColor(ContextCompat.getColor(this, R.color.bank_primary))
-            btnModeInternal.setTextColor(ContextCompat.getColor(this, R.color.white))
-            btnModeExternal.setBackgroundColor(ContextCompat.getColor(this, R.color.white))
-            btnModeExternal.setTextColor(ContextCompat.getColor(this, R.color.bank_primary))
+            UiFilterHelper.highlightSelectedFilter(this, btnModeInternal, modeButtons, R.color.bank_primary)
             sectionInternal.visibility = View.VISIBLE
             sectionExternal.visibility = View.GONE
         } else {
-            btnModeExternal.setBackgroundColor(ContextCompat.getColor(this, R.color.bank_primary))
-            btnModeExternal.setTextColor(ContextCompat.getColor(this, R.color.white))
-            btnModeInternal.setBackgroundColor(ContextCompat.getColor(this, R.color.white))
-            btnModeInternal.setTextColor(ContextCompat.getColor(this, R.color.bank_primary))
+            UiFilterHelper.highlightSelectedFilter(this, btnModeExternal, modeButtons, R.color.bank_primary)
             sectionInternal.visibility = View.GONE
             sectionExternal.visibility = View.VISIBLE
         }

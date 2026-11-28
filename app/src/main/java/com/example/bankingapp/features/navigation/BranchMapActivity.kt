@@ -27,6 +27,7 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
+import java.io.File
 
 class BranchMapActivity : AppCompatActivity() {
 
@@ -59,7 +60,13 @@ class BranchMapActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Configuration.getInstance().userAgentValue = packageName
+        val osmConfig = Configuration.getInstance()
+        osmConfig.userAgentValue = packageName
+        val basePath = File(cacheDir, "osmdroid")
+        val tileCache = File(basePath, "tiles")
+        tileCache.mkdirs()
+        osmConfig.osmdroidBasePath = basePath
+        osmConfig.osmdroidTileCache = tileCache
         enableEdgeToEdge()
         setContentView(R.layout.activity_branch_map)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->

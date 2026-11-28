@@ -10,13 +10,13 @@ import android.widget.Spinner
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.R
 import com.example.bankingapp.common.model.AccountType
 import com.example.bankingapp.common.model.BankAccount
 import com.example.bankingapp.common.utils.FormatAndSecurityUtils
+import com.example.bankingapp.common.utils.UiFilterHelper
 import com.google.android.material.button.MaterialButton
 import java.math.BigDecimal
 
@@ -117,19 +117,14 @@ class DepositWithdrawActivity : AppCompatActivity() {
     private fun switchMode(deposit: Boolean) {
         isDepositMode = deposit
         tvValidationError.visibility = View.GONE
+        val modeButtons = listOf(btnModeDeposit, btnModeWithdraw)
         if (deposit) {
-            btnModeDeposit.setBackgroundColor(ContextCompat.getColor(this, R.color.bank_primary))
-            btnModeDeposit.setTextColor(ContextCompat.getColor(this, R.color.white))
-            btnModeWithdraw.setBackgroundColor(ContextCompat.getColor(this, R.color.white))
-            btnModeWithdraw.setTextColor(ContextCompat.getColor(this, R.color.bank_primary))
+            UiFilterHelper.highlightSelectedFilter(this, btnModeDeposit, modeButtons, R.color.bank_primary)
             tvAccountLabel.text = "Chọn tài khoản nhận tiền nạp"
             cardSandboxGateway.visibility = View.VISIBLE
             etDescription.setText("Nạp tiền qua cổng Sandbox")
         } else {
-            btnModeWithdraw.setBackgroundColor(ContextCompat.getColor(this, R.color.bank_primary))
-            btnModeWithdraw.setTextColor(ContextCompat.getColor(this, R.color.white))
-            btnModeDeposit.setBackgroundColor(ContextCompat.getColor(this, R.color.white))
-            btnModeDeposit.setTextColor(ContextCompat.getColor(this, R.color.bank_primary))
+            UiFilterHelper.highlightSelectedFilter(this, btnModeWithdraw, modeButtons, R.color.bank_primary)
             tvAccountLabel.text = "Chọn tài khoản nguồn rút tiền"
             cardSandboxGateway.visibility = View.GONE
             etDescription.setText("Rút tiền về tài khoản liên kết")

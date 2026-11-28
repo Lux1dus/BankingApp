@@ -122,8 +122,13 @@ object DemoSessionProvider {
             transactionService.clearAll()
             store.loadAllTransactions().forEach { transactionService.seedTransaction(it) }
 
-            utilityEngine.clearAllOnly()
-            store.loadAllUtilityServices().forEach { utilityEngine.seedService(it) }
+            val dbServices = store.loadAllUtilityServices()
+            if (dbServices.isNotEmpty()) {
+                utilityEngine.clearAllOnly()
+                dbServices.forEach { utilityEngine.seedService(it) }
+            } else {
+                utilityEngine.clearAndSeedDefaults()
+            }
             store.loadAllUtilityOrders().forEach { utilityEngine.seedOrder(it) }
 
             val dbBranches = store.loadAllBranches()
