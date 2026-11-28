@@ -1,18 +1,23 @@
 package com.example.bankingapp.features.transactions
 
+import com.example.bankingapp.common.db.BankingDatabaseStore
 import com.example.bankingapp.common.model.Transaction
 import com.example.bankingapp.common.model.TransactionStatus
 import com.example.bankingapp.common.model.TransactionType
+import com.example.bankingapp.features.chatbot.ChatbotService
 import com.example.bankingapp.features.corebanking.AccountService
 import com.example.bankingapp.features.corebanking.AuthService
+import com.example.bankingapp.features.navigation.MapService
 import com.example.bankingapp.features.security.EkycStatus
 import com.example.bankingapp.features.security.EkycVerification
 import com.example.bankingapp.features.security.SecurityService
+import com.example.bankingapp.features.utilities.UtilityEngine
 import java.math.BigDecimal
 
 /**
- * Singleton state holder enabling Member 1 & Member 2 screens
- * to share consistent in-memory mock balances, accounts, eKYC statuses, transactions, and audit logs.
+ * Singleton state holder enabling Member 1, Member 2, and Member 3 screens
+ * to share consistent accounts, security records, transactions, utilities, map branches,
+ * chatbot history, and optional write-through SQLite persistence.
  */
 object DemoSessionProvider {
 
@@ -31,19 +36,141 @@ object DemoSessionProvider {
     val securityService: SecurityService = SecurityService()
     val accountService: AccountService = AccountService(accountRepository, securityService)
     val transactionService: TransactionService = TransactionService(accountRepository, securityService)
+    val utilityEngine: UtilityEngine = UtilityEngine(transactionService, securityService)
+    val mapService: MapService = MapService()
+    val chatbotService: ChatbotService = ChatbotService(
+        accountRepository = accountRepository,
+        accountService = accountService,
+        transactionRepository = transactionService,
+        securityService = securityService,
+        mapService = mapService
+    )
+
+    @Volatile
+    var dbStore: BankingDatabaseStore? = null
+        private set
+
+    @Volatile
+    private var isHydrating = false
 
     init {
+        wireCallbacks()
         seedInitialDemoData()
+    }
+
+    private fun wireCallbacks() {
+        AuthService.onUserSaved = { user -> if (!isHydrating) dbStore?.upsertUser(user) }
+        accountRepository.onAccountSaved = { acc -> if (!isHydrating) dbStore?.upsertAccount(acc) }
+        accountService.onSavingRateSaved = { rate -> if (!isHydrating) dbStore?.upsertSavingRate(rate) }
+        accountService.onSavingDetailSaved = { detail -> if (!isHydrating) dbStore?.upsertSavingDetail(detail) }
+        accountService.onMortgageDetailSaved = { detail -> if (!isHydrating) dbStore?.upsertMortgageDetail(detail) }
+        securityService.onEkycSaved = { ekyc -> if (!isHydrating) dbStore?.upsertEkyc(ekyc) }
+        securityService.onOtpSaved = { otp -> if (!isHydrating) dbStore?.upsertOtpChallenge(otp) }
+        securityService.onAuditLogSaved = { log -> if (!isHydrating) dbStore?.upsertAuditLog(log) }
+        transactionService.onTransactionSaved = { tx -> if (!isHydrating) dbStore?.upsertTransaction(tx) }
+        transactionService.onTerminalStatusChanged = { tx ->
+            utilityEngine.syncOrderStatusForTransaction(tx.transactionId, tx.status)
+        }
+        utilityEngine.onServiceSaved = { svc -> if (!isHydrating) dbStore?.upsertUtilityService(svc) }
+        utilityEngine.onOrderSaved = { order -> if (!isHydrating) dbStore?.upsertUtilityOrder(order) }
+        chatbotService.onSessionSaved = { session -> if (!isHydrating) dbStore?.upsertChatSession(session) }
+        chatbotService.onMessageSaved = { msg -> if (!isHydrating) dbStore?.upsertChatMessage(msg) }
+    }
+
+    @Synchronized
+    fun attachDatabase(store: BankingDatabaseStore) {
+        dbStore = store
+        if (store.isEmpty()) {
+            persistFullSnapshotToDb(store)
+        } else {
+            hydrateFromDb(store)
+        }
+    }
+
+    private fun hydrateFromDb(store: BankingDatabaseStore) {
+        isHydrating = true
+        try {
+            val users = store.loadAllUsers()
+            if (users.isNotEmpty()) {
+                AuthService.clearAndLoadUsers(users)
+            }
+
+            accountRepository.clearAccountsOnly()
+            store.loadAllAccounts().forEach { accountRepository.seedAccount(it) }
+
+            accountService.clearAllOnly()
+            store.loadAllSavingRates().forEach { accountService.seedSavingRate(it) }
+            store.loadAllSavingDetails().forEach { accountService.seedSavingDetail(it) }
+            store.loadAllMortgageDetails().forEach { accountService.seedMortgageDetail(it) }
+
+            securityService.clearAll()
+            store.loadAllEkyc().forEach { securityService.seedEkyc(it) }
+            store.loadAllAuditLogs().forEach { securityService.seedAuditLog(it) }
+
+            transactionService.clearAll()
+            store.loadAllTransactions().forEach { transactionService.seedTransaction(it) }
+
+            utilityEngine.clearAllOnly()
+            store.loadAllUtilityServices().forEach { utilityEngine.seedService(it) }
+            store.loadAllUtilityOrders().forEach { utilityEngine.seedOrder(it) }
+
+            val dbBranches = store.loadAllBranches()
+            if (dbBranches.isNotEmpty()) {
+                mapService.clearAllOnly()
+                dbBranches.forEach { mapService.seedBranch(it) }
+            }
+
+            chatbotService.clearAll()
+            store.loadAllChatSessions().forEach { chatbotService.seedSession(it) }
+            store.loadAllChatMessages().forEach { chatbotService.seedMessage(it) }
+        } finally {
+            isHydrating = false
+        }
+    }
+
+    private fun persistFullSnapshotToDb(store: BankingDatabaseStore) {
+        AuthService.getAllUsers().forEach { store.upsertUser(it) }
+        accountRepository.getAllAccounts().forEach { store.upsertAccount(it) }
+        accountService.getAllSavingRates().forEach { store.upsertSavingRate(it) }
+        accountService.getAllSavingDetails().forEach { store.upsertSavingDetail(it) }
+        accountService.getAllMortgageDetails().forEach { store.upsertMortgageDetail(it) }
+        securityService.getAllEkycList().forEach { store.upsertEkyc(it) }
+        securityService.getAuditLogs().forEach { store.upsertAuditLog(it) }
+        transactionService.getAllTransactions().forEach { store.upsertTransaction(it) }
+        utilityEngine.getAllServices().forEach { store.upsertUtilityService(it) }
+        utilityEngine.getAllOrders().forEach { store.upsertUtilityOrder(it) }
+        mapService.getAllBranches().forEach { store.upsertBankBranch(it) }
+        chatbotService.getAllSessions().forEach { store.upsertChatSession(it) }
+        chatbotService.getAllMessages().forEach { store.upsertChatMessage(it) }
+    }
+
+    fun getDbSummaryText(): String {
+        val store = dbStore ?: return "In-Memory Demo Mode"
+        val counts = store.getTableRowCounts()
+        val totalRows = counts.values.sum()
+        return "SQLite ${counts.size} bảng: Đã kết nối ($totalRows bản ghi)"
     }
 
     @Synchronized
     fun resetDemoData() {
-        AuthService.resetDefaultUsers()
-        accountRepository.resetDemoAccounts()
-        securityService.clearAll()
-        accountService.resetCoreBankingData()
-        transactionService.clearAll()
-        seedInitialDemoData()
+        isHydrating = true
+        try {
+            AuthService.resetDefaultUsers()
+            accountRepository.resetDemoAccounts()
+            securityService.clearAll()
+            accountService.resetCoreBankingData()
+            transactionService.clearAll()
+            utilityEngine.clearAndSeedDefaults()
+            mapService.clearAndSeedDefaults()
+            chatbotService.clearAll()
+            seedInitialDemoData()
+        } finally {
+            isHydrating = false
+        }
+        dbStore?.let { store ->
+            store.clearAllTables()
+            persistFullSnapshotToDb(store)
+        }
     }
 
     private fun seedInitialDemoData() {
@@ -82,7 +209,7 @@ object DemoSessionProvider {
         )
 
         // Pre-seed 3 sample historical transactions
-        transactionService.saveTransaction(
+        transactionService.seedTransaction(
             Transaction(
                 transactionId = "DEP-SEED1001",
                 userId = CURRENT_CUSTOMER_ID,
@@ -100,7 +227,7 @@ object DemoSessionProvider {
                 completedAt = now - 86_390_000L
             )
         )
-        transactionService.saveTransaction(
+        transactionService.seedTransaction(
             Transaction(
                 transactionId = "TRF-SEED1002",
                 userId = CURRENT_CUSTOMER_ID,
@@ -119,7 +246,7 @@ object DemoSessionProvider {
                 completedAt = now - 43_190_000L
             )
         )
-        transactionService.saveTransaction(
+        transactionService.seedTransaction(
             Transaction(
                 transactionId = "EXT-SEED1003",
                 userId = CURRENT_CUSTOMER_ID,
@@ -145,8 +272,7 @@ object DemoSessionProvider {
             entity = "member2_module",
             entityId = "INIT",
             status = "ACTIVE",
-            details = "Khởi tạo dữ liệu giả lập độc lập cho Security & Transaction Management"
+            details = "Khởi tạo dữ liệu đầy đủ 14 bảng (Core Banking, Security, Transactions, Utilities, Navigation, Chatbot)"
         )
     }
 }
-

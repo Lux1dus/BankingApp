@@ -20,6 +20,10 @@ class SecurityService(
     private val demoPlainOtpMap = mutableMapOf<String, String>()
     private val secureRandom = SecureRandom()
 
+    var onEkycSaved: ((EkycVerification) -> Unit)? = null
+    var onOtpSaved: ((OtpChallenge) -> Unit)? = null
+    var onAuditLogSaved: ((AuditLog) -> Unit)? = null
+
     @Synchronized
     fun submitEkyc(
         userId: String,
@@ -54,6 +58,7 @@ class SecurityService(
             address = address.trim()
         )
         ekycMap[ekycId] = verification
+        onEkycSaved?.invoke(verification)
         val attempt = (ekycAttemptCountMap[userId] ?: 0) + 1
         ekycAttemptCountMap[userId] = attempt
 
@@ -100,6 +105,7 @@ class SecurityService(
             updatedAt = now
         )
         ekycMap[ekycId] = updated
+        onEkycSaved?.invoke(updated)
 
         val action = if (approved) "EKYC_REVIEW_APPROVED" else "EKYC_REVIEW_REJECTED"
         val detailMsg = if (approved) {
@@ -162,6 +168,7 @@ class SecurityService(
         )
         otpMap[challengeId] = challenge
         demoPlainOtpMap[challengeId] = code
+        onOtpSaved?.invoke(challenge)
 
         // Never log raw OTP value in audit logs
         logEvent(
@@ -184,10 +191,12 @@ class SecurityService(
     @Synchronized
     fun forceExpireOtpForDemo(challengeId: String): Boolean {
         val existing = otpMap[challengeId] ?: return false
-        otpMap[challengeId] = existing.copy(
+        val expiredChallenge = existing.copy(
             expiresAt = System.currentTimeMillis() - 1000L,
             status = OtpStatus.EXPIRED
         )
+        otpMap[challengeId] = expiredChallenge
+        onOtpSaved?.invoke(expiredChallenge)
         logEvent(
             actorId = existing.userId,
             action = "OTP_DEMO_FORCE_EXPIRED",
@@ -229,7 +238,9 @@ class SecurityService(
         }
 
         if (challenge.isExpired(now) || challenge.status == OtpStatus.EXPIRED) {
-            otpMap[challengeId] = challenge.copy(status = OtpStatus.EXPIRED)
+            val expiredChallenge = challenge.copy(status = OtpStatus.EXPIRED)
+            otpMap[challengeId] = expiredChallenge
+            onOtpSaved?.invoke(expiredChallenge)
             logEvent(
                 actorId = challenge.userId,
                 action = "OTP_EXPIRED",
@@ -245,11 +256,13 @@ class SecurityService(
         val nextAttempts = challenge.attemptsCount + 1
 
         return if (inputHash == challenge.otpHash) {
-            otpMap[challengeId] = challenge.copy(
+            val verifiedChallenge = challenge.copy(
                 attemptsCount = nextAttempts,
                 isUsed = true,
                 status = OtpStatus.VERIFIED
             )
+            otpMap[challengeId] = verifiedChallenge
+            onOtpSaved?.invoke(verifiedChallenge)
             logEvent(
                 actorId = challenge.userId,
                 action = "OTP_VERIFIED_SUCCESS",
@@ -262,10 +275,12 @@ class SecurityService(
         } else {
             val locked = nextAttempts >= challenge.maxAttempts
             val nextStatus = if (locked) OtpStatus.FAILED_MAX_ATTEMPTS else OtpStatus.PENDING
-            otpMap[challengeId] = challenge.copy(
+            val failedChallenge = challenge.copy(
                 attemptsCount = nextAttempts,
                 status = nextStatus
             )
+            otpMap[challengeId] = failedChallenge
+            onOtpSaved?.invoke(failedChallenge)
             logEvent(
                 actorId = challenge.userId,
                 action = if (locked) "OTP_LOCKED_MAX_ATTEMPTS" else "OTP_INVALID_ATTEMPT",
@@ -338,11 +353,17 @@ class SecurityService(
             timestamp = System.currentTimeMillis()
         )
         auditLogList.add(0, entry)
+        onAuditLogSaved?.invoke(entry)
         return entry
     }
 
     @Synchronized
-    fun getAuditLogs(): List<AuditLog> = auditLogList.toList()
+    fun seedAuditLog(entry: AuditLog) {
+        auditLogList.add(entry)
+    }
+
+    @Synchronized
+    fun getAuditLogs(): List<AuditLog> = auditLogList.sortedByDescending { it.timestamp }
 
     @Synchronized
     fun clearAll() {

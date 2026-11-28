@@ -25,9 +25,41 @@ class AccountService(
     private val savingDetails = LinkedHashMap<String, SavingDetail>()
     private val mortgageDetails = LinkedHashMap<String, MortgageDetail>()
 
+    var onSavingRateSaved: ((SavingRate) -> Unit)? = null
+    var onSavingDetailSaved: ((SavingDetail) -> Unit)? = null
+    var onMortgageDetailSaved: ((MortgageDetail) -> Unit)? = null
+
     init {
         seedDefaultCoreBankingData()
     }
+
+    @Synchronized
+    fun clearAllOnly() {
+        savingRates.clear()
+        savingDetails.clear()
+        mortgageDetails.clear()
+    }
+
+    @Synchronized
+    fun seedSavingRate(rate: SavingRate) {
+        savingRates[rate.rateId] = rate
+    }
+
+    @Synchronized
+    fun seedSavingDetail(detail: SavingDetail) {
+        savingDetails[detail.accountId] = detail
+    }
+
+    @Synchronized
+    fun seedMortgageDetail(detail: MortgageDetail) {
+        mortgageDetails[detail.accountId] = detail
+    }
+
+    @Synchronized
+    fun getAllSavingDetails(): List<SavingDetail> = savingDetails.values.toList()
+
+    @Synchronized
+    fun getAllMortgageDetails(): List<MortgageDetail> = mortgageDetails.values.toList()
 
     @Synchronized
     fun resetCoreBankingData() {
@@ -127,7 +159,7 @@ class AccountService(
         when (type) {
             AccountType.SAVING -> {
                 val rate = savingRates[rateId] ?: savingRates["RATE_12M"]!!
-                savingDetails[accId] = SavingDetail(
+                val detail = SavingDetail(
                     accountId = accId,
                     rateId = rate.rateId,
                     initialDeposit = initialBalance,
@@ -136,6 +168,8 @@ class AccountService(
                     monthlyProfit = calculateMonthlyProfit(initialBalance, rate.interestRate),
                     autoRenew = true
                 )
+                savingDetails[accId] = detail
+                onSavingDetailSaved?.invoke(detail)
             }
             AccountType.MORTGAGE -> {
                 val loanAmt = if (initialBalance.compareTo(BigDecimal.ZERO) > 0) initialBalance else BigDecimal("500000000")
@@ -149,7 +183,9 @@ class AccountService(
                     nextDueDate = now + 30 * dayMs,
                     termMonths = 120
                 )
-                mortgageDetails[accId] = draft.copy(paymentAmount = draft.monthlyPayment())
+                val finalMortgage = draft.copy(paymentAmount = draft.monthlyPayment())
+                mortgageDetails[accId] = finalMortgage
+                onMortgageDetailSaved?.invoke(finalMortgage)
             }
             AccountType.CHECKING -> Unit
         }
@@ -209,6 +245,7 @@ class AccountService(
             paymentAmount = updatedAmount
         )
         mortgageDetails[accId] = updated
+        onMortgageDetailSaved?.invoke(updated)
 
         val acc = accountRepository.getAccountById(accId)
         securityService.logEvent(
@@ -243,13 +280,16 @@ class AccountService(
             updatedAt = System.currentTimeMillis()
         )
         savingRates[rateId] = updated
+        onSavingRateSaved?.invoke(updated)
 
         // Recalculate monthlyProfit for all Saving accounts using this rateId
         savingDetails.entries.filter { it.value.rateId == rateId }.forEach { (accId, detail) ->
             val currentBal = accountRepository.getAccountById(accId)?.balance ?: detail.initialDeposit
-            savingDetails[accId] = detail.copy(
+            val recalculated = detail.copy(
                 monthlyProfit = calculateMonthlyProfit(currentBal, updated.interestRate)
             )
+            savingDetails[accId] = recalculated
+            onSavingDetailSaved?.invoke(recalculated)
         }
 
         securityService.logEvent(

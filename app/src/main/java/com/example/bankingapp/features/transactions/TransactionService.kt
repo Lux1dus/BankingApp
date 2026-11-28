@@ -31,6 +31,9 @@ class TransactionService(
     private val transactions = LinkedHashMap<String, Transaction>()
     private val failureReasons = mutableMapOf<String, String>()
 
+    var onTransactionSaved: ((Transaction) -> Unit)? = null
+    var onTerminalStatusChanged: ((Transaction) -> Unit)? = null
+
     fun validateTransaction(tx: Transaction): Boolean {
         return validateTransactionDetailed(tx).isValid
     }
@@ -393,6 +396,8 @@ class TransactionService(
         )
         transactions[txId] = completedTx
         failureReasons.remove(txId)
+        onTransactionSaved?.invoke(completedTx)
+        onTerminalStatusChanged?.invoke(completedTx)
 
         securityService.logEvent(
             actorId = tx.userId,
@@ -422,6 +427,8 @@ class TransactionService(
         )
         transactions[tx.transactionId] = failedTx
         failureReasons[tx.transactionId] = reason
+        onTransactionSaved?.invoke(failedTx)
+        onTerminalStatusChanged?.invoke(failedTx)
 
         securityService.logEvent(
             actorId = tx.userId,
@@ -458,7 +465,10 @@ class TransactionService(
         }
         if (!reversed) return false
 
-        transactions[txId] = original.copy(status = TransactionStatus.REFUNDED)
+        val refundedTx = original.copy(status = TransactionStatus.REFUNDED)
+        transactions[txId] = refundedTx
+        onTransactionSaved?.invoke(refundedTx)
+        onTerminalStatusChanged?.invoke(refundedTx)
         val refundTx = Transaction(
             transactionId = generateTxId("RFD"),
             userId = original.userId,
@@ -487,7 +497,13 @@ class TransactionService(
     @Synchronized
     override fun saveTransaction(tx: Transaction): Boolean {
         transactions[tx.transactionId] = tx
+        onTransactionSaved?.invoke(tx)
         return true
+    }
+
+    @Synchronized
+    fun seedTransaction(tx: Transaction) {
+        transactions[tx.transactionId] = tx
     }
 
     @Synchronized
@@ -508,7 +524,12 @@ class TransactionService(
     @Synchronized
     override fun updateTransactionStatus(txId: String, status: TransactionStatus): Boolean {
         val existing = transactions[txId] ?: return false
-        transactions[txId] = existing.copy(status = status)
+        val updated = existing.copy(status = status)
+        transactions[txId] = updated
+        onTransactionSaved?.invoke(updated)
+        if (updated.isTerminalState()) {
+            onTerminalStatusChanged?.invoke(updated)
+        }
         return true
     }
 

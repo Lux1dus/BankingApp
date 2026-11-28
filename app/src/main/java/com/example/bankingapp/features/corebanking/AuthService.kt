@@ -13,6 +13,8 @@ import java.util.UUID
 object AuthService {
     private val users = mutableListOf<User>()
 
+    var onUserSaved: ((User) -> Unit)? = null
+
     @get:JvmName("currentUserProp")
     @set:JvmName("setCurrentUserProp")
     var currentUser: User? = null
@@ -108,11 +110,20 @@ object AuthService {
     fun getAllCustomers(): List<User> = users.filter { it.role == UserRole.CUSTOMER }
 
     @Synchronized
+    fun clearAndLoadUsers(loaded: List<User>) {
+        val activeId = currentUser?.userId
+        users.clear()
+        users.addAll(loaded)
+        currentUser = activeId?.let { id -> users.find { it.userId == id } }
+    }
+
+    @Synchronized
     fun register(user: User): Boolean {
         if (users.any { it.username.equals(user.username, ignoreCase = true) || it.userId == user.userId }) {
             return false
         }
         users.add(user)
+        onUserSaved?.invoke(user)
         return true
     }
 
@@ -149,6 +160,7 @@ object AuthService {
             status = UserStatus.ACTIVE
         )
         users.add(newUser)
+        onUserSaved?.invoke(newUser)
         return newUser
     }
 
@@ -179,6 +191,7 @@ object AuthService {
         if (currentUser?.userId == userId) {
             currentUser = updated
         }
+        onUserSaved?.invoke(updated)
         return updated
     }
 
@@ -191,6 +204,7 @@ object AuthService {
         if (currentUser?.userId == userId) {
             currentUser = updated
         }
+        onUserSaved?.invoke(updated)
         return true
     }
 }

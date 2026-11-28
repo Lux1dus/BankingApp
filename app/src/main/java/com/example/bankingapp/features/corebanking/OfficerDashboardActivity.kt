@@ -101,7 +101,8 @@ class OfficerDashboardActivity : AppCompatActivity() {
         }
         tvOfficerStats.text =
             "Khách hàng: $customerCount • Lãi suất 12T: $rate12%/năm\n" +
-            "Giao dịch: $txCount • Nhật ký bảo mật: $logCount"
+            "Giao dịch: $txCount • Nhật ký bảo mật: $logCount\n" +
+            DemoSessionProvider.getDbSummaryText()
     }
 
     private fun goToLogin() {

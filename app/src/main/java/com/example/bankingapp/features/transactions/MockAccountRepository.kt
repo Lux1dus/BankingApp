@@ -82,8 +82,15 @@ class MockAccountRepository : AccountRepository {
     private val accounts = LinkedHashMap<String, BankAccount>()
     private val users = LinkedHashMap<String, User>()
 
+    var onAccountSaved: ((BankAccount) -> Unit)? = null
+
     init {
         resetDemoAccounts()
+    }
+
+    @Synchronized
+    fun clearAccountsOnly() {
+        accounts.clear()
     }
 
     @Synchronized
@@ -179,6 +186,7 @@ class MockAccountRepository : AccountRepository {
     @Synchronized
     fun seedAccount(account: BankAccount) {
         accounts[account.accountId] = account
+        onAccountSaved?.invoke(account)
     }
 
     @Synchronized
@@ -219,10 +227,14 @@ class MockAccountRepository : AccountRepository {
         }
 
         if (srcAcc != null) {
-            accounts[srcAcc.accountId] = srcAcc.copy(balance = srcAcc.balance.subtract(amt))
+            val updatedSrc = srcAcc.copy(balance = srcAcc.balance.subtract(amt))
+            accounts[srcAcc.accountId] = updatedSrc
+            onAccountSaved?.invoke(updatedSrc)
         }
         if (dstAcc != null) {
-            accounts[dstAcc.accountId] = dstAcc.copy(balance = dstAcc.balance.add(amt))
+            val updatedDst = dstAcc.copy(balance = dstAcc.balance.add(amt))
+            accounts[dstAcc.accountId] = updatedDst
+            onAccountSaved?.invoke(updatedDst)
         }
         return true
     }

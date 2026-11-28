@@ -14,12 +14,15 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.R
 import com.example.bankingapp.common.model.AccountType
 import com.example.bankingapp.common.utils.FormatAndSecurityUtils
+import com.example.bankingapp.features.chatbot.ChatbotActivity
+import com.example.bankingapp.features.navigation.BranchMapActivity
 import com.example.bankingapp.features.security.EkycActivity
 import com.example.bankingapp.features.security.EkycStatus
 import com.example.bankingapp.features.transactions.DemoSessionProvider
 import com.example.bankingapp.features.transactions.DepositWithdrawActivity
 import com.example.bankingapp.features.transactions.TransactionHistoryActivity
 import com.example.bankingapp.features.transactions.TransferActivity
+import com.example.bankingapp.features.utilities.UtilitiesActivity
 import com.google.android.material.button.MaterialButton
 
 class CustomerDashboardActivity : AppCompatActivity() {
@@ -31,6 +34,7 @@ class CustomerDashboardActivity : AppCompatActivity() {
     private lateinit var tvSavingBalance: TextView
     private lateinit var tvMortgageSummary: TextView
     private lateinit var tvReceiverBalance: TextView
+    private lateinit var tvCustomerDbStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,6 +59,7 @@ class CustomerDashboardActivity : AppCompatActivity() {
         tvSavingBalance = findViewById(R.id.tvSavingBalance)
         tvMortgageSummary = findViewById(R.id.tvMortgageSummary)
         tvReceiverBalance = findViewById(R.id.tvReceiverBalance)
+        tvCustomerDbStatus = findViewById(R.id.tvCustomerDbStatus)
 
         findViewById<LinearLayout>(R.id.cardAccountManagement).setOnClickListener {
             startActivity(Intent(this, AccountManagementActivity::class.java))
@@ -73,6 +78,15 @@ class CustomerDashboardActivity : AppCompatActivity() {
         }
         findViewById<LinearLayout>(R.id.cardCustomerEkyc).setOnClickListener {
             startActivity(Intent(this, EkycActivity::class.java))
+        }
+        findViewById<LinearLayout>(R.id.cardUtilities).setOnClickListener {
+            startActivity(Intent(this, UtilitiesActivity::class.java))
+        }
+        findViewById<LinearLayout>(R.id.cardBranchMap).setOnClickListener {
+            startActivity(Intent(this, BranchMapActivity::class.java))
+        }
+        findViewById<LinearLayout>(R.id.cardChatbot).setOnClickListener {
+            startActivity(Intent(this, ChatbotActivity::class.java))
         }
 
         findViewById<MaterialButton>(R.id.btnResetDemo).setOnClickListener {
@@ -141,6 +155,8 @@ class CustomerDashboardActivity : AppCompatActivity() {
         if (receiver != null) {
             tvReceiverBalance.text = "• TK Nhận Mẫu - Trần Thị Bình (${receiver.accountNumber}): ${FormatAndSecurityUtils.formatVnd(receiver.balance)}"
         }
+
+        tvCustomerDbStatus.text = DemoSessionProvider.getDbSummaryText()
 
         val latestEkyc = DemoSessionProvider.securityService.getLatestEkycForUser(DemoSessionProvider.activeCustomerId())
         when (latestEkyc?.status) {

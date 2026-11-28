@@ -317,12 +317,120 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="TIỆN ÍCH, BẢN ĐỒ &amp; AI CHATBOT"
+                android:textColor="@color/bank_text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Card 7: Utilities -->
+            <LinearLayout
+                android:id="@+id/cardUtilities"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_rounded"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="7. Tiện ích &amp; Đặt dịch vụ (Utilities)"
+                    android:textColor="@color/bank_teal"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Thanh toán Điện, Nước, Nạp ĐT, Vé máy bay, Xem phim, Khách sạn &amp; E-Commerce (xác thực OTP/Bio)."
+                    android:textColor="@color/bank_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Card 8: Navigation / Branch Map -->
+            <LinearLayout
+                android:id="@+id/cardBranchMap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card_rounded"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="8. Bản đồ Chi nhánh &amp; Đường đi bộ ngắn nhất"
+                    android:textColor="@color/bank_teal"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Định vị GPS, xem chi nhánh/ATM gần đây trên bản đồ và gợi ý tuyến đi bộ ngắn nhất."
+                    android:textColor="@color/bank_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Card 9: AI Chatbot -->
+            <LinearLayout
+                android:id="@+id/cardChatbot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card_rounded"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="9. Trợ lý AI Chatbot &amp; Deep Link"
+                    android:textColor="@color/bank_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Hỏi đáp dịch vụ, tra cứu giao dịch tháng, số dư và mở nhanh màn hình chức năng qua Action Link."
+                    android:textColor="@color/bank_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvCustomerDbStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_badge_info"
+                android:padding="8dp"
+                android:text="SQLite 14 bảng: Đã kết nối"
+                android:textColor="@color/status_info_text"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnResetDemo"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="10dp"
                 android:text="Khôi phục dữ liệu mẫu (Reset Demo)"
                 android:textColor="@color/bank_primary" />
 
