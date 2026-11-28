@@ -243,6 +243,50 @@ class AccountService(
     fun getMortgageDetail(accId: String): MortgageDetail? = mortgageDetails[accId]
 
     @Synchronized
+    fun payMortgageInstallment(mortgageAccId: String, sourceAccId: String): MortgageDetail {
+        val mortgageAcc = accountRepository.getAccountById(mortgageAccId)
+            ?: throw IllegalArgumentException("Không tìm thấy tài khoản vay $mortgageAccId")
+        require(mortgageAcc.accountType == AccountType.MORTGAGE) { "Tài khoản không phải Mortgage" }
+        val detail = mortgageDetails[mortgageAccId]
+            ?: throw IllegalArgumentException("Không tìm thấy chi tiết khoản vay $mortgageAccId")
+        require(detail.remainingDebt.compareTo(BigDecimal.ZERO) > 0) { "Khoản vay đã tất toán hoàn toàn" }
+
+        val srcAcc = accountRepository.getAccountById(sourceAccId)
+            ?: throw IllegalArgumentException("Không tìm thấy tài khoản thanh toán $sourceAccId")
+        require(srcAcc.userId == mortgageAcc.userId) { "Tài khoản thanh toán không thuộc chủ khoản vay" }
+        require(srcAcc.canTransact()) { "Tài khoản thanh toán đang bị khóa (${srcAcc.status.name})" }
+        require(srcAcc.accountType != AccountType.MORTGAGE) { "Không thể dùng tài khoản vay để trả nợ" }
+
+        val payAmt = detail.paymentAmount.min(detail.remainingDebt)
+        require(srcAcc.hasSufficientBalance(payAmt)) {
+            "Số dư tài khoản thanh toán không đủ (Cần: ${FormatAndSecurityUtils.formatVnd(payAmt)})"
+        }
+
+        val deducted = accountRepository.updateBalanceAtomic(sourceAccId, null, payAmt)
+        require(deducted) { "Trừ tiền kỳ trả góp thất bại" }
+
+        val newDebt = detail.remainingDebt.subtract(payAmt).max(BigDecimal.ZERO)
+        val daysToAdd = if (detail.paymentFrequency == PaymentFrequency.MONTHLY) 30L else 14L
+        val updatedDetail = detail.copy(
+            remainingDebt = newDebt,
+            nextDueDate = detail.nextDueDate + daysToAdd * 86_400_000L
+        )
+        mortgageDetails[mortgageAccId] = updatedDetail
+        accountRepository.seedAccount(mortgageAcc.copy(balance = newDebt))
+        onMortgageDetailSaved?.invoke(updatedDetail)
+
+        securityService.logEvent(
+            actorId = mortgageAcc.userId,
+            action = "MORTGAGE_INSTALLMENT_PAID",
+            entity = "mortgage_details",
+            entityId = mortgageAccId,
+            status = "COMPLETED",
+            details = "Thanh toán 1 kỳ Mortgage (${FormatAndSecurityUtils.formatVnd(payAmt)}) từ STK ${srcAcc.accountNumber} — Dư nợ mới: ${FormatAndSecurityUtils.formatVnd(newDebt)}"
+        )
+        return updatedDetail
+    }
+
+    @Synchronized
     fun updateMortgagePaymentFrequency(accId: String, frequency: PaymentFrequency): MortgageDetail? {
         val existing = mortgageDetails[accId] ?: return null
         val updatedAmount = when (frequency) {

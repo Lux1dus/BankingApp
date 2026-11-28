@@ -207,4 +207,23 @@ object AuthService {
         onUserSaved?.invoke(updated)
         return true
     }
+
+    @Synchronized
+    fun changePassword(userId: String, currentRawPwd: String, newRawPwd: String): Boolean {
+        require(newRawPwd.length >= 6) { "Mật khẩu mới phải từ 6 ký tự trở lên" }
+        require(newRawPwd != currentRawPwd) { "Mật khẩu mới phải khác mật khẩu hiện tại" }
+        val idx = users.indexOfFirst { it.userId == userId }
+        require(idx >= 0) { "Không tìm thấy người dùng $userId" }
+        val existing = users[idx]
+        if (existing.passwordHash != FormatAndSecurityUtils.sha256(currentRawPwd)) {
+            throw IllegalArgumentException("Mật khẩu hiện tại không chính xác")
+        }
+        val updated = existing.copy(passwordHash = FormatAndSecurityUtils.sha256(newRawPwd))
+        users[idx] = updated
+        if (currentUser?.userId == userId) {
+            currentUser = updated
+        }
+        onUserSaved?.invoke(updated)
+        return true
+    }
 }

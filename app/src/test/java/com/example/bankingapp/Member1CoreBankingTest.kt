@@ -179,4 +179,29 @@ class Member1CoreBankingTest {
         assertEquals(0, mortgageAcc.balance.compareTo(detail!!.totalLoan))
         assertEquals(0, mortgageAcc.balance.compareTo(detail.remainingDebt))
     }
+
+    @Test
+    fun auth_changePassword_verifiesCurrentPasswordAndPersistsNewHash() {
+        val cust = AuthService.login("customer", "123456")!!
+        assertThrows(IllegalArgumentException::class.java) {
+            AuthService.changePassword(cust.userId, "wrong_pwd", "newpass123")
+        }
+        assertTrue(AuthService.changePassword(cust.userId, "123456", "newpass123"))
+        assertNull(AuthService.login("customer", "123456"))
+        assertNotNull(AuthService.login("customer", "newpass123"))
+    }
+
+    @Test
+    fun mortgage_payInstallment_deductsCheckingReducesDebtAndAdvancesDueDate() {
+        val checkingBefore = accountRepo.getAccountById("acc_checking_01")!!.balance
+        val detailBefore = accountService.getMortgageDetail("acc_mortgage_01")!!
+        val expectedPayment = detailBefore.paymentAmount
+
+        val detailAfter = accountService.payMortgageInstallment("acc_mortgage_01", "acc_checking_01")
+        assertEquals(0, checkingBefore.subtract(expectedPayment).compareTo(accountRepo.getAccountById("acc_checking_01")!!.balance))
+        assertEquals(0, detailBefore.remainingDebt.subtract(expectedPayment).compareTo(detailAfter.remainingDebt))
+        assertEquals(0, detailAfter.remainingDebt.compareTo(accountRepo.getAccountById("acc_mortgage_01")!!.balance))
+        assertTrue(detailAfter.nextDueDate > detailBefore.nextDueDate)
+        assertTrue(securityService.getAuditLogs().any { it.action == "MORTGAGE_INSTALLMENT_PAID" && it.entityId == "acc_mortgage_01" })
+    }
 }

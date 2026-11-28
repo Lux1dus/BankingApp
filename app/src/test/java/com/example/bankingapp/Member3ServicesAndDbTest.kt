@@ -17,6 +17,7 @@ import com.example.bankingapp.features.corebanking.MortgageDetail
 import com.example.bankingapp.features.corebanking.SavingDetail
 import com.example.bankingapp.features.corebanking.SavingRate
 import com.example.bankingapp.features.navigation.BankBranch
+import com.example.bankingapp.features.navigation.BranchType
 import com.example.bankingapp.features.navigation.MapService
 import com.example.bankingapp.features.security.AuditLog
 import com.example.bankingapp.features.security.EkycStatus
@@ -142,6 +143,20 @@ class Member3ServicesAndDbTest {
         assertTrue(route.estimatedMinutes >= 1)
         assertTrue(route.waypoints.size >= 4)
         assertTrue(route.instructions.isNotEmpty())
+    }
+
+    @Test
+    fun navigation_filterByBranchAndAtm_returnsExpectedSubsets() {
+        val branchOnly = mapService.findNearbyBranches(MapService.DEFAULT_LAT, MapService.DEFAULT_LNG, filterType = BranchType.BRANCH)
+        val atmOnly = mapService.findNearbyBranches(MapService.DEFAULT_LAT, MapService.DEFAULT_LNG, filterType = BranchType.ATM)
+
+        assertTrue(branchOnly.isNotEmpty())
+        assertTrue(atmOnly.isNotEmpty())
+        assertTrue(branchOnly.all { it.first.branchType == BranchType.BRANCH || it.first.branchType == BranchType.BOTH })
+        assertTrue(atmOnly.all { it.first.branchType == BranchType.ATM || it.first.branchType == BranchType.BOTH })
+        val nearestAtm = mapService.findNearestOpenBranch(MapService.DEFAULT_LAT, MapService.DEFAULT_LNG, BranchType.ATM)
+        assertNotNull(nearestAtm)
+        assertTrue(nearestAtm!!.first.branchType == BranchType.ATM || nearestAtm.first.branchType == BranchType.BOTH)
     }
 
     @Test

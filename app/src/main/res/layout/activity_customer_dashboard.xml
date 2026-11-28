@@ -6,31 +6,50 @@
     android:background="@color/bank_bg"
     android:orientation="vertical">
 
-    <!-- Top Header -->
+    <!-- Gradient Top Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bank_primary"
-        android:orientation="vertical"
-        android:padding="18dp">
+        android:background="@drawable/bg_header_gradient_customer"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="22dp">
 
-        <TextView
-            android:id="@+id/txtWelcome"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Xin chào, Khách hàng"
-            android:textColor="@color/white"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+        <ImageView
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="12dp"
+            android:background="#22FFFFFF"
+            android:contentDescription="BankingApp"
+            android:padding="9dp"
+            android:src="@drawable/ic_bank_logo" />
 
-        <TextView
-            android:id="@+id/tvCustomerRoleInfo"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Vai trò: Khách hàng • Core Banking &amp; Transactions"
-            android:textColor="#D0D8FF"
-            android:textSize="13sp" />
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtWelcome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Xin chào, Khách hàng"
+                android:textColor="@color/white"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvCustomerRoleInfo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="Vai trò: Khách hàng • Core Banking &amp; Transactions"
+                android:textColor="#D0D8FF"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <ScrollView
@@ -44,13 +63,14 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Account Summary & eKYC Status Card -->
+            <!-- Virtual Balance Card & eKYC Badge -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card_rounded"
+                android:background="@drawable/bg_bank_card_virtual"
+                android:elevation="3dp"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -62,9 +82,9 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Tổng quan Tài khoản (Trực tiếp)"
-                        android:textColor="@color/bank_text_primary"
-                        android:textSize="14sp"
+                        android:text="TÀI SẢN &amp; TÀI KHOẢN TRỰC TIẾP"
+                        android:textColor="#C5CAE9"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -73,7 +93,7 @@
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_badge_warning"
                         android:paddingHorizontal="10dp"
-                        android:paddingVertical="5dp"
+                        android:paddingVertical="4dp"
                         android:text="eKYC: PENDING"
                         android:textColor="@color/status_warning_text"
                         android:textSize="11sp"
@@ -84,24 +104,24 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="10dp"
-                    android:background="@color/bank_divider" />
+                    android:background="#33FFFFFF" />
 
                 <TextView
                     android:id="@+id/tvCheckingBalance"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="• Checking: 0 VNĐ"
-                    android:textColor="@color/bank_primary"
-                    android:textSize="13sp"
+                    android:textColor="@color/white"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvSavingBalance"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="5dp"
                     android:text="• Saving: 0 VNĐ"
-                    android:textColor="@color/bank_teal"
+                    android:textColor="#B2DFDB"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -109,9 +129,9 @@
                     android:id="@+id/tvMortgageSummary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="5dp"
                     android:text="• Mortgage: Chưa có khoản vay"
-                    android:textColor="@color/bank_accent"
+                    android:textColor="#FFE082"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -119,23 +139,36 @@
                     android:id="@+id/tvReceiverBalance"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="6dp"
                     android:text="• TK Nhận Mẫu - Trần Thị Bình (1001000999888): 15,000,000 VNĐ"
-                    android:textColor="@color/bank_text_secondary"
+                    android:textColor="#CFD8DC"
                     android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvCustomerDbStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="#22FFFFFF"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="6dp"
+                    android:text="SQLite 14 bảng: Đã kết nối"
+                    android:textColor="#E0F2F1"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="18dp"
                 android:layout_marginBottom="8dp"
                 android:text="CORE BANKING (TÀI KHOẢN &amp; HỒ SƠ)"
                 android:textColor="@color/bank_text_secondary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <!-- Card A: Account Management (Checking / Saving / Mortgage) -->
+            <!-- 1. Account Management -->
             <LinearLayout
                 android:id="@+id/cardAccountManagement"
                 android:layout_width="match_parent"
@@ -143,27 +176,52 @@
                 android:background="@drawable/bg_card_rounded"
                 android:clickable="true"
                 android:focusable="true"
-                android:orientation="vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_icon_circle_teal"
+                    android:contentDescription="Tài khoản"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_wallet" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="1. Quản lý Tài khoản (Checking / Saving / Mortgage)"
-                    android:textColor="@color/bank_teal"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="1. Quản lý Tài khoản (Checking / Saving / Mortgage)"
+                        android:textColor="@color/bank_teal"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Chi tiết số dư, lãi suất Saving, lịch &amp; thanh toán trả góp Mortgage."
+                        android:textColor="@color/bank_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Xem chi tiết số dư, lãi suất &amp; lời tháng Saving, kỳ hạn &amp; tiền trả góp Mortgage (Tháng / 2 Tuần)."
+                    android:text="›"
                     android:textColor="@color/bank_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="22sp" />
             </LinearLayout>
 
-            <!-- Card B: Customer Profile -->
+            <!-- 2. Customer Profile -->
             <LinearLayout
                 android:id="@+id/cardCustomerProfile"
                 android:layout_width="match_parent"
@@ -172,37 +230,62 @@
                 android:background="@drawable/bg_card_rounded"
                 android:clickable="true"
                 android:focusable="true"
-                android:orientation="vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_icon_circle_teal"
+                    android:contentDescription="Hồ sơ"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_person" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="2. Hồ sơ Cá nhân (Xem &amp; Sửa Profile)"
-                    android:textColor="@color/bank_teal"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="2. Hồ sơ Cá nhân &amp; Đổi mật khẩu"
+                        android:textColor="@color/bank_teal"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Xem định danh, sửa họ tên, email, SĐT và cập nhật mật khẩu."
+                        android:textColor="@color/bank_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Xem thông tin định danh và chỉnh sửa họ tên, email, số điện thoại."
+                    android:text="›"
                     android:textColor="@color/bank_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="22sp" />
             </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="18dp"
                 android:layout_marginBottom="8dp"
                 android:text="GIAO DỊCH &amp; BẢO MẬT"
                 android:textColor="@color/bank_text_secondary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <!-- Card 1: Deposit / Withdraw -->
+            <!-- 3. Deposit / Withdraw -->
             <LinearLayout
                 android:id="@+id/cardDepositWithdraw"
                 android:layout_width="match_parent"
@@ -210,27 +293,52 @@
                 android:background="@drawable/bg_card_rounded"
                 android:clickable="true"
                 android:focusable="true"
-                android:orientation="vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_icon_circle_primary"
+                    android:contentDescription="Nạp rút"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_deposit" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="3. Nạp tiền &amp; Rút tiền (Deposit / Withdraw)"
-                    android:textColor="@color/bank_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="3. Nạp tiền &amp; Rút tiền (Deposit / Withdraw)"
+                        android:textColor="@color/bank_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Cổng Sandbox, kiểm tra số dư, OTP 2FA &amp; Sinh trắc học >= 10tr."
+                        android:textColor="@color/bank_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Cổng thanh toán Sandbox, kiểm tra số dư, OTP 2FA &amp; Sinh trắc học cho giao dịch giá trị cao."
+                    android:text="›"
                     android:textColor="@color/bank_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="22sp" />
             </LinearLayout>
 
-            <!-- Card 2: Transfer -->
+            <!-- 4. Transfer -->
             <LinearLayout
                 android:id="@+id/cardTransfer"
                 android:layout_width="match_parent"
@@ -239,27 +347,52 @@
                 android:background="@drawable/bg_card_rounded"
                 android:clickable="true"
                 android:focusable="true"
-                android:orientation="vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_icon_circle_primary"
+                    android:contentDescription="Chuyển tiền"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_swap_horiz" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="4. Chuyển tiền Nội bộ &amp; Liên ngân hàng (Transfer)"
-                    android:textColor="@color/bank_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="4. Chuyển tiền Nội bộ &amp; Liên ngân hàng"
+                        android:textColor="@color/bank_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Chuyển khoản cùng ngân hàng hoặc VCB, MB, TCB qua 3 bước xác thực."
+                        android:textColor="@color/bank_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Chuyển khoản cùng ngân hàng hoặc liên ngân hàng (VCB, MB, TCB...) qua 3 bước xác thực."
+                    android:text="›"
                     android:textColor="@color/bank_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="22sp" />
             </LinearLayout>
 
-            <!-- Card 3: History -->
+            <!-- 5. History -->
             <LinearLayout
                 android:id="@+id/cardHistory"
                 android:layout_width="match_parent"
@@ -268,27 +401,52 @@
                 android:background="@drawable/bg_card_rounded"
                 android:clickable="true"
                 android:focusable="true"
-                android:orientation="vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_icon_circle_primary"
+                    android:contentDescription="Lịch sử"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_history" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="5. Lịch sử Giao dịch &amp; Hoàn tiền (History)"
-                    android:textColor="@color/bank_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="5. Lịch sử Giao dịch &amp; Hoàn tiền"
+                        android:textColor="@color/bank_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Lọc giao dịch theo tài khoản/trạng thái và kiểm thử hoàn tiền."
+                        android:textColor="@color/bank_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Xem chi tiết lịch sử giao dịch theo tài khoản/trạng thái và kiểm thử hoàn tiền."
+                    android:text="›"
                     android:textColor="@color/bank_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="22sp" />
             </LinearLayout>
 
-            <!-- Card 4: eKYC -->
+            <!-- 6. Customer eKYC -->
             <LinearLayout
                 android:id="@+id/cardCustomerEkyc"
                 android:layout_width="match_parent"
@@ -297,37 +455,62 @@
                 android:background="@drawable/bg_card_rounded"
                 android:clickable="true"
                 android:focusable="true"
-                android:orientation="vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_icon_circle_purple"
+                    android:contentDescription="eKYC"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_verified_user" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="6. Xác thực Định danh eKYC (Customer eKYC)"
-                    android:textColor="@color/bank_accent"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="6. Xác thực Định danh eKYC"
+                        android:textColor="@color/bank_accent"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Gửi hoặc cập nhật ảnh CCCD &amp; khuôn mặt để Bank Officer duyệt."
+                        android:textColor="@color/bank_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Gửi hoặc cập nhật ảnh CCCD &amp; khuôn mặt để Bank Officer phê duyệt."
+                    android:text="›"
                     android:textColor="@color/bank_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="22sp" />
             </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="18dp"
                 android:layout_marginBottom="8dp"
                 android:text="TIỆN ÍCH, BẢN ĐỒ &amp; AI CHATBOT"
                 android:textColor="@color/bank_text_secondary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <!-- Card 7: Utilities -->
+            <!-- 7. Utilities -->
             <LinearLayout
                 android:id="@+id/cardUtilities"
                 android:layout_width="match_parent"
@@ -335,27 +518,52 @@
                 android:background="@drawable/bg_card_rounded"
                 android:clickable="true"
                 android:focusable="true"
-                android:orientation="vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_icon_circle_teal"
+                    android:contentDescription="Tiện ích"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_bolt" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="7. Tiện ích &amp; Đặt dịch vụ (Utilities)"
-                    android:textColor="@color/bank_teal"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="7. Tiện ích &amp; Đặt dịch vụ (Utilities)"
+                        android:textColor="@color/bank_teal"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Điện, Nước, Nạp ĐT, Vé máy bay, Xem phim, Khách sạn &amp; E-Commerce."
+                        android:textColor="@color/bank_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Thanh toán Điện, Nước, Nạp ĐT, Vé máy bay, Xem phim, Khách sạn &amp; E-Commerce (xác thực OTP/Bio)."
+                    android:text="›"
                     android:textColor="@color/bank_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="22sp" />
             </LinearLayout>
 
-            <!-- Card 8: Navigation / Branch Map -->
+            <!-- 8. Branch Map -->
             <LinearLayout
                 android:id="@+id/cardBranchMap"
                 android:layout_width="match_parent"
@@ -364,27 +572,52 @@
                 android:background="@drawable/bg_card_rounded"
                 android:clickable="true"
                 android:focusable="true"
-                android:orientation="vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_icon_circle_teal"
+                    android:contentDescription="Bản đồ"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_map" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="8. Bản đồ Chi nhánh &amp; Đường đi bộ ngắn nhất"
-                    android:textColor="@color/bank_teal"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="8. Bản đồ Chi nhánh &amp; Đường đi bộ ngắn nhất"
+                        android:textColor="@color/bank_teal"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Định vị GPS, lọc Chi nhánh/ATM và dẫn đường OSRM đi bộ ngắn nhất."
+                        android:textColor="@color/bank_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Định vị GPS, xem chi nhánh/ATM gần đây trên bản đồ và gợi ý tuyến đi bộ ngắn nhất."
+                    android:text="›"
                     android:textColor="@color/bank_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="22sp" />
             </LinearLayout>
 
-            <!-- Card 9: AI Chatbot -->
+            <!-- 9. AI Chatbot -->
             <LinearLayout
                 android:id="@+id/cardChatbot"
                 android:layout_width="match_parent"
@@ -393,44 +626,57 @@
                 android:background="@drawable/bg_card_rounded"
                 android:clickable="true"
                 android:focusable="true"
-                android:orientation="vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_icon_circle_primary"
+                    android:contentDescription="AI Chatbot"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_smart_toy" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="9. Trợ lý AI Chatbot &amp; Deep Link"
-                    android:textColor="@color/bank_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="9. Trợ lý AI Chatbot &amp; Deep Link"
+                        android:textColor="@color/bank_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Hỏi đáp dịch vụ, tra cứu số dư/giao dịch và mở thẳng màn hình."
+                        android:textColor="@color/bank_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Hỏi đáp dịch vụ, tra cứu giao dịch tháng, số dư và mở nhanh màn hình chức năng qua Action Link."
+                    android:text="›"
                     android:textColor="@color/bank_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="22sp" />
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvCustomerDbStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/bg_badge_info"
-                android:padding="8dp"
-                android:text="SQLite 14 bảng: Đã kết nối"
-                android:textColor="@color/status_info_text"
-                android:textSize="11sp"
-                android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnResetDemo"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="16dp"
                 android:text="Khôi phục dữ liệu mẫu (Reset Demo)"
                 android:textColor="@color/bank_primary" />
 
@@ -439,7 +685,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:layout_marginBottom="12dp"
+                android:layout_marginBottom="14dp"
                 android:backgroundTint="@color/status_error_text"
                 android:text="Đăng xuất"
                 android:textColor="@color/white" />

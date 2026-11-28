@@ -1,5 +1,8 @@
 package com.example.bankingapp.features.navigation
 
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import kotlin.math.roundToInt
 
 /**
@@ -108,18 +111,90 @@ class MapService {
     fun findNearbyBranches(
         lat: Double,
         lng: Double,
-        radiusKm: Double = 25.0
+        radiusKm: Double = 25.0,
+        filterType: BranchType? = null
     ): List<Pair<BankBranch, Double>> {
         return branches.values
+            .filter { branch ->
+                when (filterType) {
+                    null -> true
+                    BranchType.BRANCH -> branch.branchType == BranchType.BRANCH || branch.branchType == BranchType.BOTH
+                    BranchType.ATM -> branch.branchType == BranchType.ATM || branch.branchType == BranchType.BOTH
+                    BranchType.BOTH -> branch.branchType == BranchType.BOTH
+                }
+            }
             .map { branch -> branch to branch.calculateDistanceFrom(lat, lng) }
             .filter { (_, distKm) -> distKm <= radiusKm }
             .sortedBy { (_, distKm) -> distKm }
     }
 
     @Synchronized
-    fun findNearestOpenBranch(lat: Double, lng: Double): Pair<BankBranch, Double>? {
-        return findNearbyBranches(lat, lng, radiusKm = 100.0)
+    fun findNearestOpenBranch(
+        lat: Double,
+        lng: Double,
+        filterType: BranchType? = null
+    ): Pair<BankBranch, Double>? {
+        return findNearbyBranches(lat, lng, radiusKm = 100.0, filterType = filterType)
             .firstOrNull { (branch, _) -> branch.isOpenNow() }
+    }
+
+    /**
+     * Queries public OSRM foot routing API for street-following walking geometry;
+     * transparently falls back to [buildWalkingRoute] when offline or rate-limited.
+     * Pair second element is `true` when real OSRM street geometry was loaded.
+     */
+    fun fetchRealWalkingRouteOrFallback(
+        originLat: Double,
+        originLng: Double,
+        dest: BankBranch
+    ): Pair<WalkingRoute, Boolean> {
+        val fallback = buildWalkingRoute(originLat, originLng, dest)
+        var conn: HttpURLConnection? = null
+        return try {
+            val endpoint = "https://router.project-osrm.org/route/v1/foot/$originLng,$originLat;${dest.longitude},${dest.latitude}?overview=full&geometries=geojson"
+            conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 3000
+                readTimeout = 3000
+                requestMethod = "GET"
+                setRequestProperty("User-Agent", "BankingApp/1.0")
+            }
+            if (conn.responseCode != 200) return fallback to false
+            val body = conn.inputStream.bufferedReader().use { it.readText() }
+            val json = JSONObject(body)
+            val routes = json.optJSONArray("routes") ?: return fallback to false
+            if (routes.length() == 0) return fallback to false
+            val first = routes.getJSONObject(0)
+            val coords = first.getJSONObject("geometry").getJSONArray("coordinates")
+            val waypoints = mutableListOf<Pair<Double, Double>>()
+            for (i in 0 until coords.length()) {
+                val pair = coords.getJSONArray(i)
+                val lon = pair.getDouble(0)
+                val lat = pair.getDouble(1)
+                waypoints.add(lat to lon)
+            }
+            if (waypoints.size < 2) return fallback to false
+            val distMeters = first.optDouble("distance", fallback.distanceMeters.toDouble()).roundToInt().coerceAtLeast(20)
+            val estMinutes = (first.optDouble("duration", (fallback.estimatedMinutes * 60).toDouble()) / 60.0)
+                .roundToInt()
+                .coerceAtLeast(1)
+            val instructions = listOf(
+                "1. Xuất phát từ vị trí hiện tại (${"%.4f".format(originLat)}, ${"%.4f".format(originLng)}).",
+                "2. Đi bộ theo tuyến đường phố thực tế (OSRM) đến ${dest.address}.",
+                "3. Tổng quãng đường: ${distMeters}m (ước tính ~$estMinutes phút đi bộ).",
+                "4. Điểm đến: ${dest.name} (Giờ mở cửa: ${dest.openingHours})."
+            )
+            WalkingRoute(
+                destination = dest,
+                distanceMeters = distMeters,
+                estimatedMinutes = estMinutes,
+                waypoints = waypoints,
+                instructions = instructions
+            ) to true
+        } catch (_: Throwable) {
+            fallback to false
+        } finally {
+            conn?.disconnect()
+        }
     }
 
     fun buildWalkingRoute(originLat: Double, originLng: Double, dest: BankBranch): WalkingRoute {

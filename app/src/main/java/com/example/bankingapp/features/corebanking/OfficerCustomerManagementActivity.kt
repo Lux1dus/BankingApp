@@ -345,6 +345,33 @@ class OfficerCustomerManagementActivity : AppCompatActivity() {
                 types.map { it.name }
             )
         }
+        val rates = DemoSessionProvider.accountService.getAllSavingRates()
+        val tvRateLabel = TextView(this).apply {
+            text = "Kỳ hạn & Lãi suất Tiết kiệm:"
+            setPadding(0, 12, 0, 4)
+            visibility = android.view.View.GONE
+        }
+        val spinnerRate = Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@OfficerCustomerManagementActivity,
+                android.R.layout.simple_spinner_dropdown_item,
+                rates.map { "${it.termMonths} tháng — ${it.interestRate}%/năm" }
+            )
+            val defaultIdx = rates.indexOfFirst { it.rateId == "RATE_12M" }.coerceAtLeast(0)
+            setSelection(defaultIdx)
+            visibility = android.view.View.GONE
+        }
+        spinnerType.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, pos: Int, id: Long) {
+                val isSaving = types[pos] == AccountType.SAVING
+                val vis = if (isSaving) android.view.View.VISIBLE else android.view.View.GONE
+                tvRateLabel.visibility = vis
+                spinnerRate.visibility = vis
+            }
+
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
+
         val etAmount = EditText(this).apply {
             hint = "Số dư ban đầu / Tổng khoản vay (VNĐ)"
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
@@ -352,6 +379,8 @@ class OfficerCustomerManagementActivity : AppCompatActivity() {
         }
         layout.addView(TextView(this).apply { text = "Loại tài khoản cần mở:" })
         layout.addView(spinnerType)
+        layout.addView(tvRateLabel)
+        layout.addView(spinnerRate)
         layout.addView(TextView(this).apply {
             text = "Số tiền khởi tạo (VNĐ):"
             setPadding(0, 16, 0, 4)
@@ -363,12 +392,14 @@ class OfficerCustomerManagementActivity : AppCompatActivity() {
             .setView(layout)
             .setPositiveButton("Mở tài khoản") { _, _ ->
                 val selectedType = types[spinnerType.selectedItemPosition]
+                val selectedRateId = rates.getOrNull(spinnerRate.selectedItemPosition)?.rateId ?: "RATE_12M"
                 val amt = etAmount.text.toString().trim().toBigDecimalOrNull() ?: BigDecimal.ZERO
                 try {
                     val created = DemoSessionProvider.accountService.createAccount(
                         userId = customer.userId,
                         type = selectedType,
                         initialBalance = amt,
+                        rateId = selectedRateId,
                         officerId = DemoSessionProvider.activeOfficerId()
                     )
                     Toast.makeText(

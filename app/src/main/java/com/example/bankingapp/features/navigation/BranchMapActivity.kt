@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.R
+import com.example.bankingapp.common.utils.UiFilterHelper
 import com.example.bankingapp.features.transactions.DemoSessionProvider
 import com.google.android.material.button.MaterialButton
 import org.osmdroid.config.Configuration
@@ -41,6 +42,8 @@ class BranchMapActivity : AppCompatActivity() {
     private var currentLat: Double = MapService.DEFAULT_LAT
     private var currentLng: Double = MapService.DEFAULT_LNG
     private var isGpsReal = false
+    private var currentBranchFilter: BranchType? = null
+    private lateinit var branchFilterButtons: List<MaterialButton>
 
     private val locationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
@@ -89,6 +92,28 @@ class BranchMapActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<MaterialButton>(R.id.btnMyLocation).setOnClickListener { requestOrRefreshLocation() }
         findViewById<MaterialButton>(R.id.btnNearestWalkRoute).setOnClickListener { routeToNearestBranch() }
+
+        val btnFilterAll = findViewById<MaterialButton>(R.id.btnFilterBranchAll)
+        val btnFilterBranch = findViewById<MaterialButton>(R.id.btnFilterBranchOnly)
+        val btnFilterAtm = findViewById<MaterialButton>(R.id.btnFilterAtmOnly)
+        branchFilterButtons = listOf(btnFilterAll, btnFilterBranch, btnFilterAtm)
+
+        btnFilterAll.setOnClickListener {
+            currentBranchFilter = null
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, branchFilterButtons, R.color.bank_teal)
+            renderMapAndBranches()
+        }
+        btnFilterBranch.setOnClickListener {
+            currentBranchFilter = BranchType.BRANCH
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterBranch, branchFilterButtons, R.color.bank_teal)
+            renderMapAndBranches()
+        }
+        btnFilterAtm.setOnClickListener {
+            currentBranchFilter = BranchType.ATM
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterAtm, branchFilterButtons, R.color.bank_teal)
+            renderMapAndBranches()
+        }
+        UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, branchFilterButtons, R.color.bank_teal)
 
         requestOrRefreshLocation()
     }
@@ -160,7 +185,12 @@ class BranchMapActivity : AppCompatActivity() {
 
         // Nearby Branches
         val mapService = DemoSessionProvider.mapService
-        val nearby = mapService.findNearbyBranches(currentLat, currentLng, radiusKm = 50.0)
+        val nearby = mapService.findNearbyBranches(
+            currentLat,
+            currentLng,
+            radiusKm = 50.0,
+            filterType = currentBranchFilter
+        )
         nearby.forEach { (branch, distKm) ->
             val marker = Marker(osmMapView).apply {
                 position = GeoPoint(branch.latitude, branch.longitude)
@@ -261,7 +291,11 @@ class BranchMapActivity : AppCompatActivity() {
     }
 
     private fun routeToNearestBranch() {
-        val nearest = DemoSessionProvider.mapService.findNearestOpenBranch(currentLat, currentLng)
+        val nearest = DemoSessionProvider.mapService.findNearestOpenBranch(
+            currentLat,
+            currentLng,
+            filterType = currentBranchFilter
+        )
         if (nearest == null) {
             Toast.makeText(this, "Không tìm thấy chi nhánh mở cửa gần đây", Toast.LENGTH_SHORT).show()
             return
@@ -270,11 +304,31 @@ class BranchMapActivity : AppCompatActivity() {
     }
 
     private fun showWalkingRoute(dest: BankBranch) {
-        val route = DemoSessionProvider.mapService.buildWalkingRoute(currentLat, currentLng, dest)
+        val originLat = currentLat
+        val originLng = currentLng
+        val route = DemoSessionProvider.mapService.buildWalkingRoute(originLat, originLng, dest)
         cardRouteSummary.visibility = View.VISIBLE
         tvRouteTitle.text = "Đi bộ đến: ${dest.name} (${route.distanceMeters}m • ~${route.estimatedMinutes} phút)"
         tvRouteDetails.text = route.instructions.joinToString("\n")
         renderMapAndBranches(route)
+
+        Thread {
+            val (osrmRoute, isRealOsrm) = DemoSessionProvider.mapService.fetchRealWalkingRouteOrFallback(
+                originLat,
+                originLng,
+                dest
+            )
+            if (isRealOsrm && !isFinishing && !isDestroyed) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        tvRouteTitle.text =
+                            "Đi bộ đến: ${dest.name} (${osrmRoute.distanceMeters}m • ~${osrmRoute.estimatedMinutes} phút • OSRM đường phố)"
+                        tvRouteDetails.text = osrmRoute.instructions.joinToString("\n")
+                        renderMapAndBranches(osrmRoute)
+                    }
+                }
+            }
+        }.start()
     }
 
     override fun onResume() {

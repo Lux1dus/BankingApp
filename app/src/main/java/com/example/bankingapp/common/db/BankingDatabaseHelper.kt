@@ -46,7 +46,7 @@ class BankingDatabaseHelper(context: Context) :
 
     companion object {
         private const val DB_NAME = "banking_app.db"
-        private const val DB_VERSION = 1
+        private const val DB_VERSION = 2
 
         private val ALL_TABLES = listOf(
             "users",
@@ -64,6 +64,11 @@ class BankingDatabaseHelper(context: Context) :
             "chatbot_sessions",
             "chat_messages"
         )
+    }
+
+    override fun onConfigure(db: SQLiteDatabase) {
+        super.onConfigure(db)
+        db.setForeignKeyConstraintsEnabled(true)
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -93,7 +98,8 @@ class BankingDatabaseHelper(context: Context) :
                 currency TEXT NOT NULL,
                 status TEXT NOT NULL,
                 owner_name TEXT NOT NULL,
-                created_at INTEGER NOT NULL
+                created_at INTEGER NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE
             )
             """.trimIndent()
         )
@@ -117,7 +123,9 @@ class BankingDatabaseHelper(context: Context) :
                 start_date INTEGER NOT NULL,
                 maturity_date INTEGER NOT NULL,
                 monthly_profit TEXT NOT NULL,
-                auto_renew INTEGER NOT NULL
+                auto_renew INTEGER NOT NULL,
+                FOREIGN KEY(account_id) REFERENCES accounts(account_id) ON DELETE CASCADE,
+                FOREIGN KEY(rate_id) REFERENCES saving_rates(rate_id)
             )
             """.trimIndent()
         )
@@ -131,7 +139,8 @@ class BankingDatabaseHelper(context: Context) :
                 payment_frequency TEXT NOT NULL,
                 payment_amount TEXT NOT NULL,
                 next_due_date INTEGER NOT NULL,
-                term_months INTEGER NOT NULL
+                term_months INTEGER NOT NULL,
+                FOREIGN KEY(account_id) REFERENCES accounts(account_id) ON DELETE CASCADE
             )
             """.trimIndent()
         )
@@ -151,7 +160,8 @@ class BankingDatabaseHelper(context: Context) :
                 updated_at INTEGER NOT NULL,
                 full_name TEXT NOT NULL,
                 date_of_birth TEXT NOT NULL,
-                address TEXT NOT NULL
+                address TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE
             )
             """.trimIndent()
         )
@@ -189,7 +199,8 @@ class BankingDatabaseHelper(context: Context) :
                 is_2fa_verified INTEGER NOT NULL,
                 is_biometric_verified INTEGER NOT NULL,
                 created_at INTEGER NOT NULL,
-                completed_at INTEGER
+                completed_at INTEGER,
+                FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE
             )
             """.trimIndent()
         )
@@ -206,7 +217,9 @@ class BankingDatabaseHelper(context: Context) :
                 is_used INTEGER NOT NULL,
                 expires_at INTEGER NOT NULL,
                 status TEXT NOT NULL,
-                created_at INTEGER NOT NULL
+                created_at INTEGER NOT NULL,
+                FOREIGN KEY(transaction_id) REFERENCES transactions(transaction_id) ON DELETE CASCADE,
+                FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE
             )
             """.trimIndent()
         )
@@ -235,7 +248,9 @@ class BankingDatabaseHelper(context: Context) :
                 metadata_payload TEXT NOT NULL,
                 status TEXT NOT NULL,
                 hold_expires_at INTEGER,
-                created_at INTEGER NOT NULL
+                created_at INTEGER NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+                FOREIGN KEY(service_id) REFERENCES utility_services(service_id)
             )
             """.trimIndent()
         )
@@ -260,7 +275,8 @@ class BankingDatabaseHelper(context: Context) :
                 user_id TEXT NOT NULL,
                 status TEXT NOT NULL,
                 started_at INTEGER NOT NULL,
-                ended_at INTEGER
+                ended_at INTEGER,
+                FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE
             )
             """.trimIndent()
         )
@@ -277,14 +293,15 @@ class BankingDatabaseHelper(context: Context) :
                 action_type TEXT NOT NULL,
                 action_destination TEXT,
                 action_params_json TEXT,
-                created_at INTEGER NOT NULL
+                created_at INTEGER NOT NULL,
+                FOREIGN KEY(session_id) REFERENCES chatbot_sessions(session_id) ON DELETE CASCADE
             )
             """.trimIndent()
         )
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        ALL_TABLES.forEach { db.execSQL("DROP TABLE IF EXISTS $it") }
+        ALL_TABLES.asReversed().forEach { db.execSQL("DROP TABLE IF EXISTS $it") }
         onCreate(db)
     }
 
@@ -301,7 +318,7 @@ class BankingDatabaseHelper(context: Context) :
         val db = writableDatabase
         db.beginTransaction()
         try {
-            ALL_TABLES.forEach { db.delete(it, null, null) }
+            ALL_TABLES.asReversed().forEach { db.delete(it, null, null) }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()

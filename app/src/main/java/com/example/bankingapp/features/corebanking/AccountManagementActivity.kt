@@ -1,5 +1,6 @@
 package com.example.bankingapp.features.corebanking
 
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
@@ -22,6 +23,7 @@ import com.example.bankingapp.features.transactions.DepositWithdrawActivity
 import com.example.bankingapp.features.transactions.TransactionHistoryActivity
 import com.example.bankingapp.features.transactions.TransferActivity
 import com.google.android.material.button.MaterialButton
+import java.math.BigDecimal
 
 class AccountManagementActivity : AppCompatActivity() {
 
@@ -377,6 +379,62 @@ class AccountManagementActivity : AppCompatActivity() {
             }
         }
         card.addView(btnToggleFreq)
+
+        val btnPayInstallment = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            val payAmt = detail.paymentAmount.min(detail.remainingDebt)
+            isEnabled = detail.remainingDebt.compareTo(BigDecimal.ZERO) > 0
+            text = if (isEnabled) {
+                "Thanh toán 1 kỳ (${FormatAndSecurityUtils.formatVnd(payAmt)}) từ TK Checking"
+            } else {
+                "Đã tất toán hoàn toàn khoản vay"
+            }
+            textSize = 12f
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (6 * dp).toInt()
+            }
+            setOnClickListener {
+                val userAccounts = DemoSessionProvider.accountService.getAccountsByUserId(acc.userId)
+                val checkingAcc = userAccounts.firstOrNull {
+                    it.accountType == AccountType.CHECKING && it.canTransact()
+                }
+                if (checkingAcc == null) {
+                    Toast.makeText(
+                        this@AccountManagementActivity,
+                        "Không tìm thấy tài khoản Checking đang hoạt động để thanh toán",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return@setOnClickListener
+                }
+                AlertDialog.Builder(this@AccountManagementActivity)
+                    .setTitle("Thanh toán 1 kỳ Mortgage")
+                    .setMessage(
+                        "Thanh toán ${FormatAndSecurityUtils.formatVnd(payAmt)} từ Checking (${checkingAcc.accountNumber})?\n" +
+                            "Số dư Checking hiện tại: ${FormatAndSecurityUtils.formatVnd(checkingAcc.balance)}"
+                    )
+                    .setPositiveButton("Xác nhận thanh toán") { _, _ ->
+                        try {
+                            val updated = DemoSessionProvider.accountService.payMortgageInstallment(
+                                mortgageAccId = acc.accountId,
+                                sourceAccId = checkingAcc.accountId
+                            )
+                            Toast.makeText(
+                                this@AccountManagementActivity,
+                                "Đã trả 1 kỳ! Dư nợ còn lại: ${FormatAndSecurityUtils.formatVnd(updated.remainingDebt)}",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            renderAccounts()
+                        } catch (e: IllegalArgumentException) {
+                            Toast.makeText(this@AccountManagementActivity, "Lỗi: ${e.message}", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                    .setNegativeButton("Hủy", null)
+                    .show()
+            }
+        }
+        card.addView(btnPayInstallment)
         return card
     }
 }
