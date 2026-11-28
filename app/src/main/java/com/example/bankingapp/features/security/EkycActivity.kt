@@ -104,7 +104,7 @@ class EkycActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnBack).setOnClickListener { finish() }
 
         // Pre-fill demo customer defaults for rapid testing
-        val latest = DemoSessionProvider.securityService.getLatestEkycForUser(DemoSessionProvider.CURRENT_CUSTOMER_ID)
+        val latest = DemoSessionProvider.securityService.getLatestEkycForUser(DemoSessionProvider.activeCustomerId())
         etFullName.setText(latest?.fullName?.ifBlank { "Nguyễn Văn An" } ?: "Nguyễn Văn An")
         etIdCard.setText(latest?.idCardNumber?.ifBlank { "079099001234" } ?: "079099001234")
         etDob.setText(latest?.dateOfBirth?.ifBlank { "15/08/1999" } ?: "15/08/1999")
@@ -171,7 +171,7 @@ class EkycActivity : AppCompatActivity() {
 
         try {
             val record = DemoSessionProvider.securityService.submitEkyc(
-                userId = DemoSessionProvider.CURRENT_CUSTOMER_ID,
+                userId = DemoSessionProvider.activeCustomerId(),
                 idCard = idCard,
                 docUrl = docPhotoUrl,
                 faceUrl = facePhotoUrl,
@@ -208,8 +208,8 @@ class EkycActivity : AppCompatActivity() {
 
     private fun refreshEkycStatus() {
         val security = DemoSessionProvider.securityService
-        val latest = security.getLatestEkycForUser(DemoSessionProvider.CURRENT_CUSTOMER_ID)
-        val attempts = security.getEkycAttemptCount(DemoSessionProvider.CURRENT_CUSTOMER_ID)
+        val latest = security.getLatestEkycForUser(DemoSessionProvider.activeCustomerId())
+        val attempts = security.getEkycAttemptCount(DemoSessionProvider.activeCustomerId())
         if (latest == null) {
             tvCurrentEkycStatus.text = "CHƯA NỘP HỒ SƠ"
             tvCurrentEkycStatus.setBackgroundResource(R.drawable.bg_badge_info)

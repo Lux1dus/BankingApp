@@ -181,7 +181,7 @@ class OfficerEkycReviewActivity : AppCompatActivity() {
                     setOnClickListener {
                         DemoSessionProvider.securityService.reviewEkyc(
                             ekycId = item.ekycId,
-                            officerId = DemoSessionProvider.CURRENT_OFFICER_ID,
+                            officerId = DemoSessionProvider.activeOfficerId(),
                             approved = true,
                             reason = null
                         )
@@ -243,7 +243,7 @@ class OfficerEkycReviewActivity : AppCompatActivity() {
                 val reason = input.text.toString().trim()
                 DemoSessionProvider.securityService.reviewEkyc(
                     ekycId = item.ekycId,
-                    officerId = DemoSessionProvider.CURRENT_OFFICER_ID,
+                    officerId = DemoSessionProvider.activeOfficerId(),
                     approved = false,
                     reason = reason
                 )

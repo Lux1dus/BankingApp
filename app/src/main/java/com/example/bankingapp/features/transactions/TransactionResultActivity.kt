@@ -13,7 +13,11 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.MainActivity
 import com.example.bankingapp.R
 import com.example.bankingapp.common.model.TransactionStatus
+import com.example.bankingapp.common.model.UserRole
 import com.example.bankingapp.common.utils.FormatAndSecurityUtils
+import com.example.bankingapp.features.corebanking.AuthService
+import com.example.bankingapp.features.corebanking.CustomerDashboardActivity
+import com.example.bankingapp.features.corebanking.OfficerDashboardActivity
 import com.google.android.material.button.MaterialButton
 
 class TransactionResultActivity : AppCompatActivity() {
@@ -122,7 +126,12 @@ class TransactionResultActivity : AppCompatActivity() {
     }
 
     private fun navigateBackToHome() {
-        val homeIntent = Intent(this, MainActivity::class.java).apply {
+        val targetActivity = when (AuthService.currentUser?.role) {
+            UserRole.CUSTOMER -> CustomerDashboardActivity::class.java
+            UserRole.BANK_OFFICER -> OfficerDashboardActivity::class.java
+            null -> MainActivity::class.java
+        }
+        val homeIntent = Intent(this, targetActivity).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
         startActivity(homeIntent)

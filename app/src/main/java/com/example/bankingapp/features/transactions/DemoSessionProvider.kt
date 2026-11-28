@@ -3,6 +3,7 @@ package com.example.bankingapp.features.transactions
 import com.example.bankingapp.common.model.Transaction
 import com.example.bankingapp.common.model.TransactionStatus
 import com.example.bankingapp.common.model.TransactionType
+import com.example.bankingapp.features.corebanking.AuthService
 import com.example.bankingapp.features.security.EkycStatus
 import com.example.bankingapp.features.security.EkycVerification
 import com.example.bankingapp.features.security.SecurityService
@@ -16,6 +17,14 @@ object DemoSessionProvider {
 
     const val CURRENT_CUSTOMER_ID = "user_cust_01"
     const val CURRENT_OFFICER_ID = "user_officer_01"
+
+    fun activeCustomerId(): String {
+        return AuthService.currentUser?.takeIf { !it.isOfficer() }?.userId ?: CURRENT_CUSTOMER_ID
+    }
+
+    fun activeOfficerId(): String {
+        return AuthService.currentUser?.takeIf { it.isOfficer() }?.userId ?: CURRENT_OFFICER_ID
+    }
 
     val accountRepository: MockAccountRepository = MockAccountRepository()
     val securityService: SecurityService = SecurityService()

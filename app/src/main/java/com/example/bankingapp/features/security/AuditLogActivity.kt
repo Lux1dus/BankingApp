@@ -68,7 +68,7 @@ class AuditLogActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btnTestSensitiveFilter).setOnClickListener {
             DemoSessionProvider.securityService.logEvent(
-                actorId = DemoSessionProvider.CURRENT_CUSTOMER_ID,
+                actorId = DemoSessionProvider.activeCustomerId(),
                 action = "TEST_SENSITIVE_FILTER",
                 entity = "security_audit_logs",
                 entityId = "TEST",

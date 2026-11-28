@@ -17,8 +17,12 @@ import com.example.bankingapp.R
 import com.example.bankingapp.common.model.Transaction
 import com.example.bankingapp.common.model.TransactionStatus
 import com.example.bankingapp.common.model.TransactionType
+import com.example.bankingapp.common.model.UserRole
 import com.example.bankingapp.common.utils.FormatAndSecurityUtils
 import com.example.bankingapp.common.utils.UiFilterHelper
+import com.example.bankingapp.features.corebanking.AuthService
+import com.example.bankingapp.features.corebanking.CustomerDashboardActivity
+import com.example.bankingapp.features.corebanking.OfficerDashboardActivity
 import com.google.android.material.button.MaterialButton
 
 class TransactionHistoryActivity : AppCompatActivity() {
@@ -239,7 +243,12 @@ class TransactionHistoryActivity : AppCompatActivity() {
 
     private fun handleBackNavigation() {
         if (fromResultScreen) {
-            val homeIntent = Intent(this, MainActivity::class.java).apply {
+            val targetActivity = when (AuthService.currentUser?.role) {
+                UserRole.CUSTOMER -> CustomerDashboardActivity::class.java
+                UserRole.BANK_OFFICER -> OfficerDashboardActivity::class.java
+                null -> MainActivity::class.java
+            }
+            val homeIntent = Intent(this, targetActivity).apply {
                 flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             }
             startActivity(homeIntent)
