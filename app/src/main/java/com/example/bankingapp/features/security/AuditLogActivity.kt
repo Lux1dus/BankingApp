@@ -13,6 +13,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.R
 import com.example.bankingapp.common.utils.FormatAndSecurityUtils
 import com.example.bankingapp.common.utils.UiFilterHelper
+import com.example.bankingapp.features.corebanking.AuthService
 import com.example.bankingapp.features.transactions.DemoSessionProvider
 import com.google.android.material.button.MaterialButton
 
@@ -68,7 +69,7 @@ class AuditLogActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btnTestSensitiveFilter).setOnClickListener {
             DemoSessionProvider.securityService.logEvent(
-                actorId = DemoSessionProvider.activeCustomerId(),
+                actorId = AuthService.currentUser?.userId ?: DemoSessionProvider.activeOfficerId(),
                 action = "TEST_SENSITIVE_FILTER",
                 entity = "security_audit_logs",
                 entityId = "TEST",

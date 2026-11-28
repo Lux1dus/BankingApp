@@ -4,10 +4,8 @@ import com.example.bankingapp.common.model.AccountStatus
 import com.example.bankingapp.common.model.AccountType
 import com.example.bankingapp.common.model.BankAccount
 import com.example.bankingapp.common.model.User
-import com.example.bankingapp.common.model.UserRole
-import com.example.bankingapp.common.model.UserStatus
 import com.example.bankingapp.common.repository.AccountRepository
-import com.example.bankingapp.common.utils.FormatAndSecurityUtils
+import com.example.bankingapp.features.corebanking.AuthService
 import java.math.BigDecimal
 
 data class ExternalBankInfo(
@@ -80,7 +78,6 @@ object SandboxGatewayConfig {
 class MockAccountRepository : AccountRepository {
 
     private val accounts = LinkedHashMap<String, BankAccount>()
-    private val users = LinkedHashMap<String, User>()
 
     var onAccountSaved: ((BankAccount) -> Unit)? = null
 
@@ -96,42 +93,8 @@ class MockAccountRepository : AccountRepository {
     @Synchronized
     fun resetDemoAccounts() {
         accounts.clear()
-        users.clear()
 
         val now = System.currentTimeMillis()
-        users["user_cust_01"] = User(
-            userId = "user_cust_01",
-            username = "nguyenvanan",
-            passwordHash = FormatAndSecurityUtils.sha256("demo_only_not_used"),
-            fullName = "Nguyễn Văn An",
-            email = "an.nguyen@example.com",
-            phoneNumber = "0901234567",
-            role = UserRole.CUSTOMER,
-            status = UserStatus.ACTIVE,
-            createdAt = now
-        )
-        users["user_cust_02"] = User(
-            userId = "user_cust_02",
-            username = "tranthibinh",
-            passwordHash = FormatAndSecurityUtils.sha256("demo_only_not_used"),
-            fullName = "Trần Thị Bình",
-            email = "binh.tran@example.com",
-            phoneNumber = "0912345678",
-            role = UserRole.CUSTOMER,
-            status = UserStatus.ACTIVE,
-            createdAt = now
-        )
-        users["user_officer_01"] = User(
-            userId = "user_officer_01",
-            username = "officer_minh",
-            passwordHash = FormatAndSecurityUtils.sha256("demo_only_not_used"),
-            fullName = "Lê Minh (Bank Officer)",
-            email = "minh.officer@bankdemo.vn",
-            phoneNumber = "0988888888",
-            role = UserRole.BANK_OFFICER,
-            status = UserStatus.ACTIVE,
-            createdAt = now
-        )
 
         seedAccount(
             BankAccount(
@@ -193,7 +156,18 @@ class MockAccountRepository : AccountRepository {
     fun getAllAccounts(): List<BankAccount> = accounts.values.toList()
 
     @Synchronized
-    fun getUserById(userId: String): User? = users[userId]
+    fun getUserById(userId: String): User? = AuthService.getUserById(userId)
+
+    @Synchronized
+    fun updateOwnerNameForUser(userId: String, newFullName: String) {
+        accounts.values.filter { it.userId == userId }.forEach { acc ->
+            if (acc.ownerName != newFullName) {
+                val updated = acc.copy(ownerName = newFullName)
+                accounts[acc.accountId] = updated
+                onAccountSaved?.invoke(updated)
+            }
+        }
+    }
 
     @Synchronized
     override fun getAccountById(accountId: String): BankAccount? = accounts[accountId]

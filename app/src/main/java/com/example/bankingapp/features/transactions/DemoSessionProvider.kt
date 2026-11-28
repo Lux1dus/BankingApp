@@ -8,6 +8,7 @@ import com.example.bankingapp.features.chatbot.ChatbotService
 import com.example.bankingapp.features.corebanking.AccountService
 import com.example.bankingapp.features.corebanking.AuthService
 import com.example.bankingapp.features.navigation.MapService
+import com.example.bankingapp.features.security.AuditLog
 import com.example.bankingapp.features.security.EkycStatus
 import com.example.bankingapp.features.security.EkycVerification
 import com.example.bankingapp.features.security.SecurityService
@@ -59,7 +60,12 @@ object DemoSessionProvider {
     }
 
     private fun wireCallbacks() {
-        AuthService.onUserSaved = { user -> if (!isHydrating) dbStore?.upsertUser(user) }
+        AuthService.onUserSaved = { user ->
+            if (!isHydrating) {
+                dbStore?.upsertUser(user)
+                accountRepository.updateOwnerNameForUser(user.userId, user.fullName)
+            }
+        }
         accountRepository.onAccountSaved = { acc -> if (!isHydrating) dbStore?.upsertAccount(acc) }
         accountService.onSavingRateSaved = { rate -> if (!isHydrating) dbStore?.upsertSavingRate(rate) }
         accountService.onSavingDetailSaved = { detail -> if (!isHydrating) dbStore?.upsertSavingDetail(detail) }
@@ -87,6 +93,11 @@ object DemoSessionProvider {
         }
     }
 
+    @Synchronized
+    fun detachDatabase() {
+        dbStore = null
+    }
+
     private fun hydrateFromDb(store: BankingDatabaseStore) {
         isHydrating = true
         try {
@@ -106,6 +117,7 @@ object DemoSessionProvider {
             securityService.clearAll()
             store.loadAllEkyc().forEach { securityService.seedEkyc(it) }
             store.loadAllAuditLogs().forEach { securityService.seedAuditLog(it) }
+            securityService.rebuildEkycAttemptCountsFromAuditLogs()
 
             transactionService.clearAll()
             store.loadAllTransactions().forEach { transactionService.seedTransaction(it) }
@@ -205,6 +217,30 @@ object DemoSessionProvider {
                 fullName = "Trần Thị Bình",
                 dateOfBirth = "20/11/2000",
                 address = "45 Lê Lợi, Quận 1, TP.HCM"
+            )
+        )
+        securityService.seedAuditLog(
+            AuditLog(
+                logId = "LOG-SEED-EKYC-01",
+                actorId = CURRENT_CUSTOMER_ID,
+                action = "EKYC_SUBMITTED",
+                entityName = "ekyc_verifications",
+                entityId = "EKYC-DEMO0001",
+                status = "PENDING",
+                details = "Khách hàng gửi hồ sơ eKYC lần #1 (CCCD: ****1234)",
+                timestamp = now - 3_600_000L
+            )
+        )
+        securityService.seedAuditLog(
+            AuditLog(
+                logId = "LOG-SEED-EKYC-02",
+                actorId = "user_cust_02",
+                action = "EKYC_SUBMITTED",
+                entityName = "ekyc_verifications",
+                entityId = "EKYC-DEMO0002",
+                status = "PENDING",
+                details = "Khách hàng gửi hồ sơ eKYC lần #1 (CCCD: ****5678)",
+                timestamp = now - 7_200_000L
             )
         )
 

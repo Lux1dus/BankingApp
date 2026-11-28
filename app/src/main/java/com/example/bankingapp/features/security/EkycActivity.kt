@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.R
 import com.example.bankingapp.common.utils.FormatAndSecurityUtils
+import com.example.bankingapp.features.corebanking.AuthService
 import com.example.bankingapp.features.transactions.DemoSessionProvider
 import com.google.android.material.button.MaterialButton
 
@@ -103,12 +104,14 @@ class EkycActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btnBack).setOnClickListener { finish() }
 
-        // Pre-fill demo customer defaults for rapid testing
-        val latest = DemoSessionProvider.securityService.getLatestEkycForUser(DemoSessionProvider.activeCustomerId())
-        etFullName.setText(latest?.fullName?.ifBlank { "Nguyễn Văn An" } ?: "Nguyễn Văn An")
-        etIdCard.setText(latest?.idCardNumber?.ifBlank { "079099001234" } ?: "079099001234")
-        etDob.setText(latest?.dateOfBirth?.ifBlank { "15/08/1999" } ?: "15/08/1999")
-        etAddress.setText(latest?.address?.ifBlank { "19 Nguyễn Hữu Thọ, Quận 7, TP.HCM" } ?: "19 Nguyễn Hữu Thọ, Quận 7, TP.HCM")
+        // Pre-fill active customer defaults without leaking another customer's PII
+        val activeId = DemoSessionProvider.activeCustomerId()
+        val activeUser = AuthService.getUserById(activeId)
+        val latest = DemoSessionProvider.securityService.getLatestEkycForUser(activeId)
+        etFullName.setText(latest?.fullName?.ifBlank { activeUser?.fullName ?: "" } ?: (activeUser?.fullName ?: ""))
+        etIdCard.setText(latest?.idCardNumber ?: "")
+        etDob.setText(latest?.dateOfBirth ?: "")
+        etAddress.setText(latest?.address ?: "")
 
         btnCaptureDoc.setOnClickListener {
             captureDocLauncher.launch(null)

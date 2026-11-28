@@ -136,12 +136,21 @@ class AccountService(
 
         val now = System.currentTimeMillis()
         val dayMs = 86_400_000L
+        val effectiveBalance = if (type == AccountType.MORTGAGE && initialBalance.compareTo(BigDecimal.ZERO) <= 0) {
+            BigDecimal("500000000")
+        } else {
+            initialBalance
+        }
         val prefix = when (type) {
             AccountType.CHECKING -> "1001"
             AccountType.SAVING -> "1002"
             AccountType.MORTGAGE -> "1003"
         }
-        val accNum = "$prefix${(100000000 + Math.abs(UUID.randomUUID().hashCode() % 899999999))}"
+        var accNum: String
+        do {
+            val suffix = ((UUID.randomUUID().leastSignificantBits and Long.MAX_VALUE) % 900_000_000L) + 100_000_000L
+            accNum = "$prefix$suffix"
+        } while (accountRepository.getAccountByNumber(accNum) != null)
         val accId = "acc_${type.name.lowercase()}_${UUID.randomUUID().toString().take(6)}"
 
         val account = BankAccount(
@@ -149,7 +158,7 @@ class AccountService(
             accountNumber = accNum,
             userId = userId,
             accountType = type,
-            balance = initialBalance,
+            balance = effectiveBalance,
             status = AccountStatus.ACTIVE,
             ownerName = user.fullName,
             createdAt = now
@@ -162,21 +171,20 @@ class AccountService(
                 val detail = SavingDetail(
                     accountId = accId,
                     rateId = rate.rateId,
-                    initialDeposit = initialBalance,
+                    initialDeposit = effectiveBalance,
                     startDate = now,
                     maturityDate = now + rate.termMonths * 30L * dayMs,
-                    monthlyProfit = calculateMonthlyProfit(initialBalance, rate.interestRate),
+                    monthlyProfit = calculateMonthlyProfit(effectiveBalance, rate.interestRate),
                     autoRenew = true
                 )
                 savingDetails[accId] = detail
                 onSavingDetailSaved?.invoke(detail)
             }
             AccountType.MORTGAGE -> {
-                val loanAmt = if (initialBalance.compareTo(BigDecimal.ZERO) > 0) initialBalance else BigDecimal("500000000")
                 val draft = MortgageDetail(
                     accountId = accId,
-                    totalLoan = loanAmt,
-                    remainingDebt = loanAmt,
+                    totalLoan = effectiveBalance,
+                    remainingDebt = effectiveBalance,
                     interestRate = BigDecimal("8.5"),
                     paymentFrequency = PaymentFrequency.MONTHLY,
                     paymentAmount = BigDecimal.ZERO,
@@ -196,7 +204,7 @@ class AccountService(
             entity = "accounts",
             entityId = accId,
             status = "ACTIVE",
-            details = "Mở tài khoản ${type.name} ($accNum) cho ${user.fullName} — Số tiền: ${FormatAndSecurityUtils.formatVnd(initialBalance)}"
+            details = "Mở tài khoản ${type.name} ($accNum) cho ${user.fullName} — Số tiền: ${FormatAndSecurityUtils.formatVnd(effectiveBalance)}"
         )
         return account
     }
@@ -218,6 +226,7 @@ class AccountService(
             autoRenew = true
         )
         savingDetails[acc.accountId] = detail
+        onSavingDetailSaved?.invoke(detail)
         return detail
     }
 

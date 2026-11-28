@@ -86,6 +86,15 @@ class SecurityService(
     fun getEkycAttemptCount(userId: String): Int = ekycAttemptCountMap[userId] ?: 0
 
     @Synchronized
+    fun rebuildEkycAttemptCountsFromAuditLogs() {
+        ekycAttemptCountMap.clear()
+        ekycMap.values.map { it.userId }.distinct().forEach { uid ->
+            val submittedCount = auditLogList.count { it.action == "EKYC_SUBMITTED" && it.actorId == uid }
+            ekycAttemptCountMap[uid] = maxOf(submittedCount, 1)
+        }
+    }
+
+    @Synchronized
     fun reviewEkyc(
         ekycId: String,
         officerId: String,

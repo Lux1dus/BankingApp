@@ -322,6 +322,14 @@ class TransactionService(
         )
         val validation = validateTransactionDetailed(tx)
         if (!validation.isValid) {
+            securityService.logEvent(
+                actorId = tx.userId,
+                action = "TX_VALIDATION_FAILED",
+                entity = "transactions",
+                entityId = tx.transactionId,
+                status = "REJECTED",
+                details = "Thanh toán tiện ích không hợp lệ: ${validation.errorMessage}"
+            )
             throw IllegalArgumentException(validation.errorMessage)
         }
         saveTransaction(tx)

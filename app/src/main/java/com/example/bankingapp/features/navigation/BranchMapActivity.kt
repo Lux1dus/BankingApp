@@ -113,10 +113,23 @@ class BranchMapActivity : AppCompatActivity() {
         }
 
         if (bestLocation != null) {
-            currentLat = bestLocation.latitude
-            currentLng = bestLocation.longitude
-            isGpsReal = true
-            tvLocationStatus.text = "Vị trí GPS hiện tại: (${"%.4f".format(currentLat)}, ${"%.4f".format(currentLng)})"
+            val nearbyFromGps = DemoSessionProvider.mapService.findNearbyBranches(
+                bestLocation.latitude,
+                bestLocation.longitude,
+                radiusKm = 50.0
+            )
+            if (nearbyFromGps.isNotEmpty()) {
+                currentLat = bestLocation.latitude
+                currentLng = bestLocation.longitude
+                isGpsReal = true
+                tvLocationStatus.text = "Vị trí GPS hiện tại: (${"%.4f".format(currentLat)}, ${"%.4f".format(currentLng)})"
+            } else {
+                currentLat = MapService.DEFAULT_LAT
+                currentLng = MapService.DEFAULT_LNG
+                isGpsReal = false
+                tvLocationStatus.text =
+                    "GPS ngoài khu vực TP.HCM (${"%.2f".format(bestLocation.latitude)}, ${"%.2f".format(bestLocation.longitude)}) — dùng vị trí mẫu TDTU Q7"
+            }
         } else {
             currentLat = MapService.DEFAULT_LAT
             currentLng = MapService.DEFAULT_LNG

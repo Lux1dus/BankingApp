@@ -14,6 +14,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.MainActivity
 import com.example.bankingapp.R
+import com.example.bankingapp.common.model.AccountType
 import com.example.bankingapp.common.model.Transaction
 import com.example.bankingapp.common.model.TransactionStatus
 import com.example.bankingapp.common.model.TransactionType
@@ -100,12 +101,36 @@ class TransactionHistoryActivity : AppCompatActivity() {
     private fun renderList() {
         containerTransactions.removeAllViews()
         val txService = DemoSessionProvider.transactionService
+        val currentUser = AuthService.currentUser
+        val isOfficer = currentUser?.isOfficer() == true
+        val activeCustomerId = DemoSessionProvider.activeCustomerId()
+        val userAccounts = DemoSessionProvider.accountRepository.getAccountsByUserId(activeCustomerId)
+        val userAccountIds = userAccounts.map { it.accountId }.toSet()
+
+        val baseList = if (isOfficer) {
+            txService.getAllTransactions()
+        } else {
+            txService.getAllTransactions().filter {
+                it.userId == activeCustomerId ||
+                    it.sourceAccountId in userAccountIds ||
+                    it.targetAccountId in userAccountIds
+            }
+        }
+
+        val scopeAccounts = if (isOfficer) {
+            DemoSessionProvider.accountRepository.getAllAccounts()
+        } else {
+            userAccounts
+        }
+        val checkingIds = scopeAccounts.filter { it.accountType == AccountType.CHECKING }.map { it.accountId }.toSet()
+        val savingIds = scopeAccounts.filter { it.accountType == AccountType.SAVING }.map { it.accountId }.toSet()
+
         val list: List<Transaction> = when (currentFilter) {
-            HistoryFilter.ALL -> txService.getAllTransactions()
-            HistoryFilter.CHECKING -> txService.getTransactionsByAccount("acc_checking_01")
-            HistoryFilter.SAVING -> txService.getTransactionsByAccount("acc_saving_01")
-            HistoryFilter.COMPLETED -> txService.getAllTransactions().filter { it.status == TransactionStatus.COMPLETED }
-            HistoryFilter.OTHER -> txService.getAllTransactions().filter { it.status != TransactionStatus.COMPLETED }
+            HistoryFilter.ALL -> baseList
+            HistoryFilter.CHECKING -> baseList.filter { it.sourceAccountId in checkingIds || it.targetAccountId in checkingIds }
+            HistoryFilter.SAVING -> baseList.filter { it.sourceAccountId in savingIds || it.targetAccountId in savingIds }
+            HistoryFilter.COMPLETED -> baseList.filter { it.status == TransactionStatus.COMPLETED }
+            HistoryFilter.OTHER -> baseList.filter { it.status != TransactionStatus.COMPLETED }
         }
 
         if (list.isEmpty()) {
@@ -176,7 +201,13 @@ class TransactionHistoryActivity : AppCompatActivity() {
             card.addView(topRow)
 
             // Amount
-            val sign = if (tx.transactionType == TransactionType.DEPOSIT || tx.transactionType == TransactionType.REFUND) "+" else "-"
+            val sign = when (tx.transactionType) {
+                TransactionType.DEPOSIT -> "+"
+                TransactionType.REFUND -> if (tx.targetAccountId != null) "+" else "-"
+                TransactionType.INTERNAL_TRANSFER ->
+                    if (!isOfficer && tx.targetAccountId in userAccountIds && tx.sourceAccountId !in userAccountIds) "+" else "-"
+                else -> "-"
+            }
             val amountTv = TextView(this).apply {
                 text = "$sign${FormatAndSecurityUtils.formatVnd(tx.amount)}"
                 textSize = 17f
@@ -210,7 +241,10 @@ class TransactionHistoryActivity : AppCompatActivity() {
             }
             card.addView(detailsTv)
 
-            if (tx.status == TransactionStatus.COMPLETED && tx.transactionType != TransactionType.REFUND) {
+            if (tx.status == TransactionStatus.COMPLETED &&
+                tx.transactionType != TransactionType.REFUND &&
+                (isOfficer || tx.userId == activeCustomerId)
+            ) {
                 val btnRefund = MaterialButton(
                     this,
                     null,

@@ -164,4 +164,19 @@ class Member1CoreBankingTest {
         assertEquals(0, BigDecimal("132000000").compareTo(updatedAcc.balance))
         assertEquals(0, BigDecimal("715000").compareTo(updatedSaving.monthlyProfit))
     }
+
+    @Test
+    fun officer_createMortgageWithZeroInitialBalance_syncsAccountBalanceAndRemainingDebt() {
+        val mortgageAcc = accountService.createAccount(
+            userId = "user_cust_02",
+            type = AccountType.MORTGAGE,
+            initialBalance = BigDecimal.ZERO,
+            officerId = "user_officer_01"
+        )
+        val detail = accountService.getMortgageDetail(mortgageAcc.accountId)
+        assertNotNull(detail)
+        assertEquals(0, BigDecimal("500000000").compareTo(mortgageAcc.balance))
+        assertEquals(0, mortgageAcc.balance.compareTo(detail!!.totalLoan))
+        assertEquals(0, mortgageAcc.balance.compareTo(detail.remainingDebt))
+    }
 }

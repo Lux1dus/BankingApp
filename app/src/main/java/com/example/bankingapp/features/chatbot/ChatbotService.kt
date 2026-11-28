@@ -131,7 +131,11 @@ class ChatbotService(
                 "PAY_ELECTRICITY" to """{"serviceType":"ELECTRICITY"}"""
             q.contains("nước") ->
                 "PAY_WATER" to """{"serviceType":"WATER"}"""
-            q.contains("nạp") || q.contains("điện thoại") || q.contains("card") ->
+            q.contains("nạp tiền vào") || q.contains("nạp tiền tài khoản") || q.contains("nạp tài khoản") ||
+                q.contains("rút tiền") || (q.contains("nạp tiền") && !q.contains("điện thoại") && !q.contains("đt")) ->
+                "DEPOSIT_WITHDRAW" to """{"flow":"deposit_withdraw"}"""
+            q.contains("điện thoại") || q.contains("nạp đt") || q.contains("card") ||
+                q.contains("nạp thẻ") || q.contains("topup") || q.contains("nạp") ->
                 "PHONE_TOPUP" to """{"serviceType":"PHONE_TOPUP"}"""
             q.contains("máy bay") || q.contains("flight") || q.contains("vé bay") ->
                 "BOOK_FLIGHT" to """{"serviceType":"FLIGHT"}"""
@@ -141,14 +145,15 @@ class ChatbotService(
                 "BOOK_HOTEL" to """{"serviceType":"HOTEL"}"""
             q.contains("mua sắm") || q.contains("shopee") || q.contains("ecommerce") ->
                 "PAY_ECOMMERCE" to """{"serviceType":"ECOMMERCE"}"""
+            q.contains("chuyển tiền") || q.contains("chuyển khoản") ->
+                "TRANSFER_MONEY" to """{"flow":"transfer"}"""
+            q.contains("số dư") || q.contains("lãi suất") || q.contains("tiết kiệm") || q.contains("vay") ||
+                (q.contains("tài khoản") && !q.contains("lịch sử") && !q.contains("giao dịch")) ->
+                "VIEW_ACCOUNTS" to """{"scope":"all"}"""
             q.contains("giao dịch") || q.contains("lịch sử") || q.contains("tháng") ->
                 "VIEW_MONTHLY_TRANSACTIONS" to """{"period":"CURRENT_MONTH"}"""
             q.contains("chi nhánh") || q.contains("atm") || q.contains("đường") || q.contains("bản đồ") || q.contains("gần nhất") ->
                 "FIND_NEAREST_BRANCH" to """{"mode":"walking"}"""
-            q.contains("chuyển tiền") || q.contains("chuyển khoản") || q.contains("nạp tiền") || q.contains("rút tiền") ->
-                "TRANSFER_MONEY" to """{"flow":"transfer"}"""
-            q.contains("số dư") || q.contains("tài khoản") || q.contains("lãi suất") || q.contains("tiết kiệm") || q.contains("vay") ->
-                "VIEW_ACCOUNTS" to """{"scope":"all"}"""
             q.contains("ekyc") || q.contains("định danh") || q.contains("cccd") ->
                 "CHECK_EKYC" to """{"scope":"ekyc"}"""
             else -> "GENERAL_HELP" to "{}"
@@ -192,6 +197,10 @@ class ChatbotService(
             "FIND_NEAREST_BRANCH" -> ChatbotAction(
                 "ACT_MAP", ChatActionType.NAVIGATE, "app://navigation/branches",
                 entitiesJson, "Mở Bản đồ Chi nhánh & Chỉ đường"
+            )
+            "DEPOSIT_WITHDRAW" -> ChatbotAction(
+                "ACT_DEP_WDR", ChatActionType.NAVIGATE, "app://transactions/deposit_withdraw",
+                entitiesJson, "Mở Nạp / Rút tiền"
             )
             "TRANSFER_MONEY" -> ChatbotAction(
                 "ACT_TRF", ChatActionType.NAVIGATE, "app://transactions/transfer",
@@ -243,6 +252,8 @@ class ChatbotService(
                     "Nhấn nút bên dưới để mở bản đồ và tìm chi nhánh gần vị trí của bạn."
                 }
             }
+            "DEPOSIT_WITHDRAW" ->
+                "Bạn có thể nạp tiền qua cổng Sandbox (VNPay, MoMo, Napas) hoặc rút tiền về tài khoản liên kết với xác thực OTP 2FA & Sinh trắc học (>= 10,000,000 VNĐ). Nhấn nút bên dưới để thực hiện!"
             "TRANSFER_MONEY" ->
                 "Bạn có thể chuyển tiền nội bộ hoặc liên ngân hàng (VCB, MB, TCB...) an toàn với OTP 2FA & Sinh trắc học cho khoản >= 10,000,000 VNĐ."
             "VIEW_ACCOUNTS" -> {

@@ -1,7 +1,7 @@
 # CHECKLIST KIỂM THỬ & HƯỚNG DẪN CHẠY DEMO — THÀNH VIÊN 2
 **Module:** Security & Transaction Management (Requirement 2 + 4)  
-**Nhánh Git:** `feature/member2-security-transaction`  
-**Màn hình khởi đầu:** `MainActivity` (Member 2 Hub — chạy độc lập với dữ liệu giả lập tại `DemoSessionProvider` & `MockAccountRepository`)
+**Nhánh Git tích hợp:** `develop`  
+**Luồng khởi đầu hiện hành:** `LoginActivity` → `CustomerDashboardActivity` (Khách hàng: `customer` / `123456`) và `OfficerDashboardActivity` (Nhân viên: `officer` / `123456`)
 
 ---
 
@@ -21,37 +21,37 @@
 
 ## PHẦN B: CHECKLIST KIỂM THỬ THỦ CÔNG TRÊN ANDROID STUDIO
 
-Mở dự án trên Android Studio, nhấn **Run (`Shift + F10`)** để mở ứng dụng trên Emulator/Thiết bị thật. Tại màn hình chính (**Member 2 Hub**), lần lượt kiểm tra các mục sau:
+Mở dự án trên Android Studio, nhấn **Run (`Shift + F10`)** để mở ứng dụng trên Emulator/Thiết bị thật. Các thao tác khách hàng thực hiện ở **`CustomerDashboardActivity`** (đăng nhập `customer` / `123456`) và thao tác nhân viên thực hiện ở **`OfficerDashboardActivity`** (đăng nhập `officer` / `123456`):
 
 ### 1. Luồng eKYC Khách hàng & Bank Officer Review
 - [X] **TC-01: Chặn gửi trùng khi hồ sơ đang `PENDING` hoặc `APPROVED`**
-  1. Ở Hub, chọn **4. Xác thực Định danh eKYC (Customer eKYC)** (mặc định tài khoản An đang có 1 hồ sơ `PENDING`).
+  1. Ở `CustomerDashboardActivity`, chọn **6. Xác thực Định danh eKYC** (mặc định tài khoản An đang có 1 hồ sơ `PENDING`).
   2. Kiểm tra màn hình: form nhập và nút gửi bị khóa với thông báo *"Đang chờ Bank Officer duyệt (Không thể tạo thêm)"*.
 - [X] **TC-02: Bank Officer Từ chối hồ sơ (`REJECTED`) & Khóa nút Duyệt/Từ chối**
-  1. Quay lại Hub, chọn **5. Bank Officer: Duyệt hồ sơ eKYC**.
+  1. Đăng xuất và đăng nhập bằng `officer` / `123456`, chọn **3. Duyệt hồ sơ eKYC**.
   2. Nhấn **Từ chối (Reject)** trên hồ sơ của `Nguyễn Văn An`, nhập lý do từ chối (vd: *"Ảnh CCCD bị mờ"*).
-  - *Kết quả mong đợi:* Trạng thái đổi thành `REJECTED`, **2 nút Duyệt & Từ chối biến mất** (thay bằng thông báo chờ khách hàng gửi lại). Thử giao dịch >= 10,000,000 VNĐ sẽ bị chặn do eKYC bị từ chối.
+  - *Kết quả mong đợi:* Trạng thái đổi thành `REJECTED`, **2 nút Duyệt & Từ chối biến mất** (thay bằng thông báo chờ khách hàng gửi lại). Đăng nhập lại `customer`, thử giao dịch >= 10,000,000 VNĐ sẽ bị chặn do eKYC bị từ chối.
 - [X] **TC-03: Khách hàng gửi lại eKYC sau khi bị Từ chối & Officer duyệt lại (`APPROVED`)**
-  1. Vào lại **4. Xác thực Định danh eKYC**: Lúc này form đã mở khóa, nút đổi thành **"Gửi lại hồ sơ eKYC (Lần #2)"**. Nhấn gửi lại hồ sơ.
-  2. Vào lại **5. Bank Officer: Duyệt hồ sơ eKYC**: Hồ sơ của `Nguyễn Văn An` (`user_cust_01`) quay lại trạng thái `PENDING` (Lần gửi: `#2`) và **hiện lại 2 nút Duyệt / Từ chối**.
-  3. Nhấn **Duyệt (Approve)** -> Nút duyệt khóa lại, quay về Hub thấy badge chuyển xanh `eKYC: APPROVED`. Vào lại mục 4 thấy form đã khóa vì đã định danh thành công.
+  1. Ở `CustomerDashboardActivity`, vào lại **6. Xác thực Định danh eKYC**: Lúc này form đã mở khóa, nút đổi thành **"Gửi lại hồ sơ eKYC (Lần #2)"**. Nhấn gửi lại hồ sơ.
+  2. Đăng nhập `officer`, vào **3. Duyệt hồ sơ eKYC**: Hồ sơ của `Nguyễn Văn An` (`user_cust_01`) quay lại trạng thái `PENDING` (Lần gửi: `#2`) và **hiện lại 2 nút Duyệt / Từ chối**.
+  3. Nhấn **Duyệt (Approve)** -> Nút duyệt khóa lại, quay về `CustomerDashboardActivity` thấy badge chuyển xanh `eKYC: APPROVED`. Vào lại mục 6 thấy form đã khóa vì đã định danh thành công.
 
 ### 2. Luồng Deposit, Withdraw & Validation
 - [X] **TC-04: Nạp tiền (Deposit) qua cổng Sandbox**
-  1. Vào **1. Nạp tiền & Rút tiền**, chọn tab **Nạp tiền (Deposit)**.
+  1. Ở `CustomerDashboardActivity`, vào **3. Nạp & Rút tiền**, chọn tab **Nạp tiền (Deposit)**.
   2. Chọn tài khoản `Checking (1001000123456)`, chọn cổng `VNPay Sandbox`, bấm nút điền nhanh **500,000 (Thường)**, bấm **Kiểm tra & Tiếp tục**.
   3. Tại **Bước 1/2 (Xác nhận thông tin)** -> bấm **Xác nhận thông tin chuyển**.
   4. Tại **Bước 2/2 (Màn hình OTP)** -> bấm **Điền OTP** -> **Xác nhận OTP & Thực hiện Giao dịch**.
   - *Kết quả mong đợi:* Tự động nhảy sang Biên lai báo `COMPLETED`, số dư Checking tăng `500,000 VNĐ`.
 - [X] **TC-05: Validation số tiền <= 0 hoặc vượt số dư hoặc tài khoản khóa**
-  1. Trong **Nạp/Rút tiền**, lần lượt bấm nút điền nhanh **0 VNĐ (Lỗi <= 0)** -> kiểm tra thông báo lỗi màu đỏ.
+  1. Trong **3. Nạp & Rút tiền**, lần lượt bấm nút điền nhanh **0 VNĐ (Lỗi <= 0)** -> kiểm tra thông báo lỗi màu đỏ.
   2. Chuyển sang tab **Rút tiền (Withdraw)**, bấm **200,000,000 (Thiếu số dư)** -> kiểm tra thông báo *"Số dư không đủ"*.
   3. Chọn tài khoản `1001000444555 [FROZEN]` -> kiểm tra thông báo *"Tài khoản đang bị khóa"*.
   - *Kết quả mong đợi:* Giao dịch bị chặn ngay, số dư giữ nguyên không đổi.
 
 ### 3. Luồng Chuyển tiền Nội bộ & Liên ngân hàng (3 Bước: Thông tin → Sinh trắc học → OTP)
 - [X] **TC-06: Chuyển tiền cùng ngân hàng (Internal Transfer)**
-  1. Vào **2. Chuyển tiền**, tab **Cùng ngân hàng**.
+  1. Ở `CustomerDashboardActivity`, vào **4. Chuyển tiền**, tab **Cùng ngân hàng**.
   2. Bấm mẫu **Hợp lệ (999888)** (`Trần Thị Bình`), chọn **1,000,000 (Thường)** -> Tiếp tục.
   3. **Bước 1:** Xem thông tin, bấm **Xác nhận thông tin chuyển** -> sang **Bước 2 (OTP)** -> Điền OTP -> **Xác nhận OTP & Thực hiện Giao dịch**.
   - *Kết quả mong đợi:* Checking giảm `1,000,000 VNĐ`, tài khoản Trần Thị Bình tăng `1,000,000 VNĐ`.
@@ -80,11 +80,11 @@ Mở dự án trên Android Studio, nhấn **Run (`Shift + F10`)** để mở �
 
 ### 5. Lịch sử Giao dịch (Filter Highlight), Hoàn tiền & Nhật ký Bảo mật (Audit Log)
 - [X] **TC-12: Xem Lịch sử, Kiểm tra Tô đậm nút Lọc & Hoàn tiền (Refund)**
-  1. Vào **3. Lịch sử Giao dịch**, lần lượt bấm `TK Checking`, `TK Saving`, `Thành công`, `Thất bại / Hoàn tiền`.
-  - *Kết quả mong đợi:* Nút đang chọn được tô đậm nền xanh dương chữ trắng; danh sách lọc đúng tương ứng.
+  1. Ở `CustomerDashboardActivity`, vào **5. Lịch sử Giao dịch**, lần lượt bấm `TK Checking`, `TK Saving`, `Thành công`, `Thất bại / Hoàn tiền`.
+  - *Kết quả mong đợi:* Nút đang chọn được tô đậm nền xanh dương chữ trắng; chỉ hiển thị giao dịch thuộc tài khoản của khách hàng đang đăng nhập và lọc đúng tương ứng.
   2. Bấm **Hoàn tiền Demo (Refund)** trên 1 giao dịch đã hoàn tất -> kiểm tra số dư quay lại đúng số tiền đã hoàn.
 - [X] **TC-13: Kiểm tra Nhật ký Bảo mật (Audit Log) không lộ OTP / Password / Secret**
-  1. Vào **6. Nhật ký Bảo mật (Audit Logs)**, bấm lọc các tab (kiểm tra tô đậm nút lọc).
+  1. Ở `OfficerDashboardActivity`, vào **4. Nhật ký Bảo mật (Audit Logs)**, bấm lọc các tab (kiểm tra tô đậm nút lọc).
   2. Bấm nút **Test ghi Log chứa OTP & Password nhạy cảm (Auto REDACTED)**.
   - *Kết quả mong đợi:* Bản ghi log hiển thị `password=[REDACTED] otp=[REDACTED] secret=[REDACTED]`.
 

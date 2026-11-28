@@ -19,6 +19,7 @@ import com.example.bankingapp.features.corebanking.AccountManagementActivity
 import com.example.bankingapp.features.navigation.BranchMapActivity
 import com.example.bankingapp.features.security.EkycActivity
 import com.example.bankingapp.features.transactions.DemoSessionProvider
+import com.example.bankingapp.features.transactions.DepositWithdrawActivity
 import com.example.bankingapp.features.transactions.TransactionHistoryActivity
 import com.example.bankingapp.features.transactions.TransferActivity
 import com.example.bankingapp.features.utilities.UtilitiesActivity
@@ -187,6 +188,7 @@ class ChatbotActivity : AppCompatActivity() {
             "app://utilities/ecommerce" -> Intent(this, UtilitiesActivity::class.java)
                 .putExtra(UtilitiesActivity.EXTRA_PRESELECT_TYPE, UtilityServiceType.ECOMMERCE.name)
             "app://transactions/history" -> Intent(this, TransactionHistoryActivity::class.java)
+            "app://transactions/deposit_withdraw" -> Intent(this, DepositWithdrawActivity::class.java)
             "app://transactions/transfer" -> Intent(this, TransferActivity::class.java)
             "app://navigation/branches" -> Intent(this, BranchMapActivity::class.java)
             "app://accounts/manage" -> Intent(this, AccountManagementActivity::class.java)

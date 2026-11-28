@@ -91,6 +91,11 @@ class CustomerDashboardActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btnResetDemo).setOnClickListener {
             DemoSessionProvider.resetDemoData()
+            if (AuthService.currentUser == null) {
+                Toast.makeText(this, "Đã khôi phục dữ liệu mẫu — vui lòng đăng nhập lại", Toast.LENGTH_SHORT).show()
+                goToLogin()
+                return@setOnClickListener
+            }
             refreshDashboardData()
             Toast.makeText(this, "Đã khôi phục dữ liệu mẫu ban đầu", Toast.LENGTH_SHORT).show()
         }
@@ -119,7 +124,8 @@ class CustomerDashboardActivity : AppCompatActivity() {
         val checking = userAccounts.firstOrNull { it.accountType == AccountType.CHECKING }
         val saving = userAccounts.firstOrNull { it.accountType == AccountType.SAVING }
         val mortgage = userAccounts.firstOrNull { it.accountType == AccountType.MORTGAGE }
-        val receiver = accountService.getAccountById("acc_checking_02")
+        val sampleReceiverId = if (user.userId == "user_cust_02") "acc_checking_01" else "acc_checking_02"
+        val receiver = accountService.getAccountById(sampleReceiverId)
 
         tvCheckingBalance.text = if (checking != null) {
             "• Checking (${checking.accountNumber}): ${FormatAndSecurityUtils.formatVnd(checking.balance)}"
@@ -153,7 +159,7 @@ class CustomerDashboardActivity : AppCompatActivity() {
         }
 
         if (receiver != null) {
-            tvReceiverBalance.text = "• TK Nhận Mẫu - Trần Thị Bình (${receiver.accountNumber}): ${FormatAndSecurityUtils.formatVnd(receiver.balance)}"
+            tvReceiverBalance.text = "• TK Nhận Mẫu - ${receiver.ownerName} (${receiver.accountNumber}): ${FormatAndSecurityUtils.formatVnd(receiver.balance)}"
         }
 
         tvCustomerDbStatus.text = DemoSessionProvider.getDbSummaryText()

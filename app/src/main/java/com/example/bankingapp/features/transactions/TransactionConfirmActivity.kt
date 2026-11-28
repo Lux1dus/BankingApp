@@ -8,6 +8,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -103,6 +104,11 @@ class TransactionConfirmActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btnBack).setOnClickListener { handleCancelNavigation() }
         findViewById<MaterialButton>(R.id.btnCancelStep1).setOnClickListener { handleCancelNavigation() }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleCancelNavigation()
+            }
+        })
 
         bindTransactionSummary()
         setupStage1Actions()

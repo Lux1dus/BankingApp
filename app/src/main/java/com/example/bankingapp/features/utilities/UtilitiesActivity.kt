@@ -250,7 +250,13 @@ class UtilitiesActivity : AppCompatActivity() {
                 }
                 setOnClickListener {
                     etUtilityAmount.setText(values.first)
-                    etUtilityNote.setText(values.second)
+                    if (selectedType == UtilityServiceType.PHONE_TOPUP) {
+                        val phone = etUtilityRef.text.toString().trim()
+                        val carrier = DemoSessionProvider.utilityEngine.detectCarrier(phone)
+                        etUtilityNote.setText("Nạp ĐT $carrier ${values.first} VNĐ${if (phone.isNotBlank()) " ($phone)" else ""}")
+                    } else {
+                        etUtilityNote.setText(values.second)
+                    }
                 }
             }
             containerQuickOptions.addView(btn)
@@ -301,8 +307,13 @@ class UtilitiesActivity : AppCompatActivity() {
         }
 
         val ref = etUtilityRef.text.toString().trim()
+        if (selectedType == UtilityServiceType.PHONE_TOPUP && !ref.matches(Regex("^0\\d{8,10}$"))) {
+            showError("Số điện thoại không hợp lệ (bắt đầu bằng 0, 9–11 số)")
+            return
+        }
         val note = etUtilityNote.text.toString().trim()
-        val metadata = """{"serviceType":"${selectedType.name}","ref":"$ref","note":"$note"}"""
+        fun escapeJson(s: String): String = s.replace("\\", "\\\\").replace("\"", "\\\"")
+        val metadata = """{"serviceType":"${selectedType.name}","ref":"${escapeJson(ref)}","note":"${escapeJson(note)}"}"""
 
         try {
             val (_, tx) = DemoSessionProvider.utilityEngine.createUtilityOrderAndTransaction(
