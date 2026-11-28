@@ -1,3 +1,10 @@
+﻿ï»¿.env
+.env.*
+node_modules/
+.gradle/
+build/
+.idea/
+*.iml
 *.iml
 .gradle
 /local.properties
