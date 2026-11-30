@@ -1,31 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bank_bg"
     android:orientation="vertical">
 
-    <!-- Header -->
+    <!-- Clean Royal Blue Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bank_primary"
+        android:background="@drawable/bg_header_clean_blue"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="14dp">
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="14dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBack"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="← Hủy"
-            android:textColor="@color/white" />
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            app:icon="@drawable/ic_arrow_back"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="22dp"
+            app:iconTint="@color/bank_header_text" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -33,17 +43,17 @@
                 android:id="@+id/tvConfirmHeaderTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Xác nhận Giao dịch"
-                android:textColor="@color/white"
-                android:textSize="17sp"
+                android:text="Xác nhận giao dịch"
+                android:textColor="@color/bank_header_text"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvStepIndicator"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Bước 1: Kiểm tra thông tin giao dịch"
-                android:textColor="#D0D8FF"
+                android:text="Bước 1: Kiểm tra thông tin"
+                android:textColor="#FFF3D6"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
@@ -51,7 +61,8 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -59,9 +70,7 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- ========================================== -->
             <!-- STAGE 1: REVIEW & CONFIRM TRANSACTION INFO -->
-            <!-- ========================================== -->
             <LinearLayout
                 android:id="@+id/layoutStage1Confirm"
                 android:layout_width="match_parent"
@@ -95,7 +104,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_badge_purple"
-                            android:paddingHorizontal="8dp"
+                            android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp"
                             android:text="GIÁ TRỊ CAO"
                             android:textColor="@color/status_purple_text"
@@ -122,7 +131,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tổng số tiền giao dịch"
+                        android:text="Tổng số tiền"
                         android:textColor="@color/bank_text_secondary"
                         android:textSize="12sp" />
 
@@ -133,7 +142,7 @@
                         android:layout_marginTop="4dp"
                         android:text="0 VNĐ"
                         android:textColor="@color/bank_primary"
-                        android:textSize="22sp"
+                        android:textSize="24sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -150,28 +159,23 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnConfirmStep1"
+                    style="@style/Widget.BakaBank.Button.Primary"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="52dp"
                     android:layout_marginTop="16dp"
-                    android:paddingVertical="14dp"
-                    android:text="Xác nhận thông tin chuyển"
-                    android:textColor="@color/white"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:text="Xác nhận thực hiện"
+                    android:textSize="15sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCancelStep1"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.BakaBank.Button.Danger"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="48dp"
                     android:layout_marginTop="8dp"
-                    android:text="Hủy giao dịch"
-                    android:textColor="@color/status_error_text" />
+                    android:text="Hủy giao dịch" />
             </LinearLayout>
 
-            <!-- ========================================== -->
-            <!-- STAGE 2: DEDICATED BIOMETRIC AUTH SCREEN   -->
-            <!-- ========================================== -->
+            <!-- STAGE 2: DEDICATED BIOMETRIC AUTH SCREEN -->
             <LinearLayout
                 android:id="@+id/layoutStage2Biometric"
                 android:layout_width="match_parent"
@@ -185,7 +189,7 @@
                     android:background="@drawable/bg_card_rounded"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="22dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -193,24 +197,26 @@
                         android:background="@drawable/bg_badge_purple"
                         android:paddingHorizontal="12dp"
                         android:paddingVertical="5dp"
-                        android:text="GIAO DỊCH GIÁ TRỊ CAO (&gt;= 10,000,000 VNĐ)"
+                        android:text="GIAO DỊCH TỪ 10,000,000 VNĐ"
                         android:textColor="@color/status_purple_text"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
                     <ImageView
-                        android:layout_width="68dp"
-                        android:layout_height="68dp"
-                        android:layout_marginTop="16dp"
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        android:layout_marginTop="18dp"
+                        android:background="@drawable/bg_tile_blue"
                         android:contentDescription="Sinh trắc học"
-                        android:src="@android:drawable/ic_lock_idle_lock" />
+                        android:padding="18dp"
+                        android:src="@drawable/ic_fingerprint" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="Xác thực Sinh trắc học"
-                        android:textColor="@color/bank_accent"
+                        android:layout_marginTop="14dp"
+                        android:text="Xác thực sinh trắc học"
+                        android:textColor="@color/bank_text_primary"
                         android:textSize="19sp"
                         android:textStyle="bold" />
 
@@ -229,7 +235,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:gravity="center"
-                        android:text="Vui lòng xác thực vân tay hoặc khuôn mặt trước khi chuyển sang bước nhận mã OTP. Nếu từ chối hoặc xác thực thất bại, giao dịch sẽ lập tức thất bại."
+                        android:text="Xác thực vân tay hoặc khuôn mặt trước khi nhận mã OTP."
                         android:textColor="@color/bank_text_secondary"
                         android:textSize="12sp" />
 
@@ -248,26 +254,24 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnTriggerBiometric"
+                        style="@style/Widget.BakaBank.Button.Primary"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:backgroundTint="@color/bank_accent"
-                        android:paddingVertical="12dp"
-                        android:text="Quét Vân tay / Khuôn mặt (BiometricPrompt)"
-                        android:textColor="@color/white"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:layout_height="52dp"
+                        android:layout_marginTop="16dp"
+                        android:text="Quét vân tay / khuôn mặt"
+                        app:icon="@drawable/ic_fingerprint"
+                        app:iconTint="@color/bank_text_on_gold" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:layout_marginVertical="14dp"
+                        android:layout_marginVertical="16dp"
                         android:background="@color/bank_divider" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Nút giả lập kiểm thử trên Emulator:"
+                        android:text="Tùy chọn kiểm thử trên máy ảo"
                         android:textColor="@color/bank_text_secondary"
                         android:textSize="11sp" />
 
@@ -276,25 +280,25 @@
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Giả lập Sinh trắc học ĐẠT (Sang bước OTP)"
-                        android:textSize="12sp" />
+                        android:layout_marginTop="8dp"
+                        android:text="Giả lập xác thực đạt"
+                        android:textSize="12sp"
+                        app:cornerRadius="12dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSimBioFail"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Từ chối / Giả lập Sinh trắc học THẤT BẠI"
+                        android:layout_marginTop="6dp"
+                        android:text="Giả lập từ chối"
                         android:textColor="@color/status_error_text"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        app:cornerRadius="12dp" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- ========================================== -->
-            <!-- STAGE 3: DEDICATED OTP 2FA VERIFICATION    -->
-            <!-- ========================================== -->
+            <!-- STAGE 3: DEDICATED OTP 2FA VERIFICATION -->
             <LinearLayout
                 android:id="@+id/layoutStage3Otp"
                 android:layout_width="match_parent"
@@ -313,9 +317,9 @@
                         android:id="@+id/tvOtpSectionTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Xác thực OTP / 2FA để Chuyển tiền"
+                        android:text="Xác thực mã OTP"
                         android:textColor="@color/bank_primary"
-                        android:textSize="16sp"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -328,15 +332,14 @@
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
-                    <!-- Simulated SMS Notification -->
                     <TextView
                         android:id="@+id/tvDemoOtpBanner"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:background="@drawable/bg_badge_info"
                         android:padding="10dp"
-                        android:text="[SMS Demo] Mã OTP của bạn là: 000000"
+                        android:text="Mã OTP của bạn là: 000000"
                         android:textColor="@color/status_info_text"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -344,7 +347,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="10dp"
                         android:orientation="horizontal">
 
                         <TextView
@@ -386,7 +389,7 @@
                             android:maxLength="6"
                             android:padding="12dp"
                             android:textColor="@color/bank_text_primary"
-                            android:textSize="16sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
 
                         <com.google.android.material.button.MaterialButton
@@ -394,20 +397,19 @@
                             style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Điền OTP"
-                            android:textSize="12sp" />
+                            android:text="Điền nhanh"
+                            android:textSize="12sp"
+                            app:cornerRadius="12dp" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnVerifyOtp"
+                        style="@style/Widget.BakaBank.Button.Primary"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:backgroundTint="@color/bank_teal"
-                        android:paddingVertical="12dp"
-                        android:text="Xác nhận OTP &amp; Thực hiện Giao dịch"
-                        android:textColor="@color/white"
-                        android:textStyle="bold" />
+                        android:layout_height="52dp"
+                        android:layout_marginTop="12dp"
+                        android:text="Xác nhận &amp; Hoàn tất"
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/tvOtpVerifyStatus"
@@ -419,17 +421,16 @@
                         android:textStyle="bold"
                         android:visibility="gone" />
 
-                    <!-- Self-testing helper controls for OTP edge cases -->
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:layout_marginVertical="12dp"
+                        android:layout_marginVertical="14dp"
                         android:background="@color/bank_divider" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Công cụ kiểm thử trường hợp biên OTP:"
+                        android:text="Kiểm tra tình huống OTP"
                         android:textColor="@color/bank_text_secondary"
                         android:textSize="11sp" />
 
@@ -446,8 +447,9 @@
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="4dp"
                             android:layout_weight="1"
-                            android:text="Giả lập Hết hạn"
-                            android:textSize="11sp" />
+                            android:text="Giả lập hết hạn"
+                            android:textSize="11sp"
+                            app:cornerRadius="10dp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnResendOtp"
@@ -456,8 +458,9 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="4dp"
                             android:layout_weight="1"
-                            android:text="Gửi lại OTP mới"
-                            android:textSize="11sp" />
+                            android:text="Gửi lại mã mới"
+                            android:textSize="11sp"
+                            app:cornerRadius="10dp" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
@@ -465,9 +468,10 @@
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Test dùng lại OTP đã sử dụng (ALREADY_USED)"
-                        android:textSize="11sp" />
+                        android:layout_marginTop="6dp"
+                        android:text="Thử dùng lại mã OTP cũ"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCancelOtpStage"
@@ -475,9 +479,10 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Từ chối / Hủy xác thực OTP (Báo Thất bại)"
+                        android:text="Hủy xác thực"
                         android:textColor="@color/status_error_text"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        app:cornerRadius="10dp" />
                 </LinearLayout>
             </LinearLayout>
 

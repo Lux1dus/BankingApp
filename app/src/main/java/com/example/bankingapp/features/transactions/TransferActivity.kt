@@ -90,7 +90,7 @@ class TransferActivity : AppCompatActivity() {
 
         val btnSampleValid = findViewById<MaterialButton>(R.id.btnSampleInternalValid)
         if (DemoSessionProvider.activeCustomerId() == "user_cust_02") {
-            btnSampleValid.text = "Hợp lệ\n(123456)"
+            btnSampleValid.text = "Nguyễn Văn An"
         }
         btnSampleValid.setOnClickListener {
             etInternalTargetAcc.setText(defaultValidTarget)
@@ -161,8 +161,8 @@ class TransferActivity : AppCompatActivity() {
         val frozenDemo = repo.getAccountById("acc_frozen_03")?.takeIf { !it.canTransact() }
         displayedSourceAccounts = (userAccounts + listOfNotNull(frozenDemo)).distinctBy { it.accountId }
         val labels = displayedSourceAccounts.map { acc ->
-            val statusSuffix = if (!acc.canTransact()) " [${acc.status.name}]" else ""
-            "${acc.accountType.name} (${acc.accountNumber}) — ${FormatAndSecurityUtils.formatVnd(acc.balance)}$statusSuffix"
+            val statusSuffix = if (!acc.canTransact()) " — ${FormatAndSecurityUtils.accountStatusLabel(acc.status)}" else ""
+            "${FormatAndSecurityUtils.accountTypeLabel(acc.accountType)} (${acc.accountNumber}) — ${FormatAndSecurityUtils.formatVnd(acc.balance)}$statusSuffix"
         }
         spinnerSourceAccounts.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
         if (selectedPos < labels.size) {
@@ -189,15 +189,15 @@ class TransferActivity : AppCompatActivity() {
         val num = etInternalTargetAcc.text.toString().trim()
         val acc = DemoSessionProvider.accountRepository.getAccountByNumber(num)
         if (acc == null) {
-            tvInternalReceiverLookup.text = "Không tìm thấy tài khoản nội bộ: $num"
+            tvInternalReceiverLookup.text = "Không tìm thấy tài khoản: $num"
             tvInternalReceiverLookup.setBackgroundResource(R.drawable.bg_badge_error)
             tvInternalReceiverLookup.setTextColor(ContextCompat.getColor(this, R.color.status_error_text))
         } else if (!acc.canTransact()) {
-            tvInternalReceiverLookup.text = "Người nhận: ${acc.ownerName} [${acc.status.name}]"
+            tvInternalReceiverLookup.text = "Người nhận: ${acc.ownerName} • ${FormatAndSecurityUtils.accountStatusLabel(acc.status)}"
             tvInternalReceiverLookup.setBackgroundResource(R.drawable.bg_badge_warning)
             tvInternalReceiverLookup.setTextColor(ContextCompat.getColor(this, R.color.status_warning_text))
         } else {
-            tvInternalReceiverLookup.text = "Người nhận: ${acc.ownerName} [${acc.accountType.name} • ACTIVE]"
+            tvInternalReceiverLookup.text = "Người nhận: ${acc.ownerName} • ${FormatAndSecurityUtils.accountTypeLabel(acc.accountType)}"
             tvInternalReceiverLookup.setBackgroundResource(R.drawable.bg_badge_info)
             tvInternalReceiverLookup.setTextColor(ContextCompat.getColor(this, R.color.status_info_text))
         }
@@ -250,7 +250,7 @@ class TransferActivity : AppCompatActivity() {
     }
 
     private fun showError(msg: String) {
-        tvValidationError.text = "Lỗi kiểm tra (Validation): $msg"
+        tvValidationError.text = msg
         tvValidationError.visibility = View.VISIBLE
     }
 }

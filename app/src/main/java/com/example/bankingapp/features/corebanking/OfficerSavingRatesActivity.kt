@@ -102,7 +102,7 @@ class OfficerSavingRatesActivity : AppCompatActivity() {
             val btnUpdate = MaterialButton(this).apply {
                 text = "Cập nhật lãi suất kỳ hạn ${rate.termMonths} tháng"
                 textSize = 12f
-                setBackgroundColor(ContextCompat.getColor(this@OfficerSavingRatesActivity, R.color.bank_accent))
+                setBackgroundColor(ContextCompat.getColor(this@OfficerSavingRatesActivity, R.color.bank_officer_dark))
                 setTextColor(ContextCompat.getColor(this@OfficerSavingRatesActivity, R.color.white))
                 setOnClickListener { showUpdateRateDialog(rate) }
             }

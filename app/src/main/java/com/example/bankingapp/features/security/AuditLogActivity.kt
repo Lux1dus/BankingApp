@@ -48,22 +48,22 @@ class AuditLogActivity : AppCompatActivity() {
 
         btnFilterAll.setOnClickListener {
             currentFilter = LogFilter.ALL
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_accent)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_officer_dark)
             renderLogs()
         }
         btnFilterEkyc.setOnClickListener {
             currentFilter = LogFilter.EKYC
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterEkyc, filterButtons, R.color.bank_accent)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterEkyc, filterButtons, R.color.bank_officer_dark)
             renderLogs()
         }
         btnFilterAuth.setOnClickListener {
             currentFilter = LogFilter.AUTH
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterAuth, filterButtons, R.color.bank_accent)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterAuth, filterButtons, R.color.bank_officer_dark)
             renderLogs()
         }
         btnFilterTx.setOnClickListener {
             currentFilter = LogFilter.TX
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterTx, filterButtons, R.color.bank_accent)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterTx, filterButtons, R.color.bank_officer_dark)
             renderLogs()
         }
 
@@ -77,12 +77,12 @@ class AuditLogActivity : AppCompatActivity() {
                 details = "Thử log password=MySecret123 otp=654321 secret=sk_live_999"
             )
             currentFilter = LogFilter.ALL
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_accent)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_officer_dark)
             renderLogs()
-            Toast.makeText(this, "Đã ghi log kiểm thử — OTP/Password/Secret đã tự động bị che [REDACTED]", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Đã ghi nhật ký kiểm thử — dữ liệu nhạy cảm đã được tự động che", Toast.LENGTH_LONG).show()
         }
 
-        UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_accent)
+        UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_officer_dark)
         renderLogs()
     }
 

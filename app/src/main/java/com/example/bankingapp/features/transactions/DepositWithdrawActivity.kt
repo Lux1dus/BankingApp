@@ -105,8 +105,8 @@ class DepositWithdrawActivity : AppCompatActivity() {
         val frozenDemo = repo.getAccountById("acc_frozen_03")?.takeIf { !it.canTransact() }
         displayedAccounts = (userAccounts + listOfNotNull(frozenDemo)).distinctBy { it.accountId }
         val labels = displayedAccounts.map { acc ->
-            val statusSuffix = if (!acc.canTransact()) " [${acc.status.name}]" else ""
-            "${acc.accountType.name} (${acc.accountNumber}) — ${FormatAndSecurityUtils.formatVnd(acc.balance)}$statusSuffix"
+            val statusSuffix = if (!acc.canTransact()) " — ${FormatAndSecurityUtils.accountStatusLabel(acc.status)}" else ""
+            "${FormatAndSecurityUtils.accountTypeLabel(acc.accountType)} (${acc.accountNumber}) — ${FormatAndSecurityUtils.formatVnd(acc.balance)}$statusSuffix"
         }
         spinnerAccounts.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
         if (selectedPos < labels.size) {
@@ -120,12 +120,12 @@ class DepositWithdrawActivity : AppCompatActivity() {
         val modeButtons = listOf(btnModeDeposit, btnModeWithdraw)
         if (deposit) {
             UiFilterHelper.highlightSelectedFilter(this, btnModeDeposit, modeButtons, R.color.bank_primary)
-            tvAccountLabel.text = "Chọn tài khoản nhận tiền nạp"
+            tvAccountLabel.text = "Tài khoản nhận tiền"
             cardSandboxGateway.visibility = View.VISIBLE
-            etDescription.setText("Nạp tiền qua cổng Sandbox")
+            etDescription.setText("Nạp tiền vào tài khoản")
         } else {
             UiFilterHelper.highlightSelectedFilter(this, btnModeWithdraw, modeButtons, R.color.bank_primary)
-            tvAccountLabel.text = "Chọn tài khoản nguồn rút tiền"
+            tvAccountLabel.text = "Tài khoản nguồn rút tiền"
             cardSandboxGateway.visibility = View.GONE
             etDescription.setText("Rút tiền về tài khoản liên kết")
         }
@@ -175,7 +175,7 @@ class DepositWithdrawActivity : AppCompatActivity() {
     }
 
     private fun showError(msg: String) {
-        tvValidationError.text = "Lỗi kiểm tra (Validation): $msg"
+        tvValidationError.text = msg
         tvValidationError.visibility = View.VISIBLE
     }
 }

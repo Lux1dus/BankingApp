@@ -1,45 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bank_bg"
     android:orientation="vertical">
 
-    <!-- Header -->
+    <!-- Clean Royal Blue Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bank_teal"
+        android:background="@drawable/bg_header_clean_blue"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="14dp">
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="14dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBack"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="← Quay lại"
-            android:textColor="@color/white" />
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            app:icon="@drawable/ic_arrow_back"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="22dp"
+            app:iconTint="@color/bank_header_text" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:text="Tiện ích &amp; Đặt dịch vụ (Utilities)"
-            android:textColor="@color/white"
-            android:textSize="17sp"
+            android:text="Tiện ích &amp; Dịch vụ"
+            android:textColor="@color/bank_header_text"
+            android:textSize="18sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- 7 Service Category Tabs -->
+    <!-- 7 Icon-Equipped Service Category Tabs -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white"
+        android:background="@color/bank_filter_bar_bg"
         android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp"
+        android:paddingVertical="10dp"
         android:scrollbars="none">
 
         <LinearLayout
@@ -52,69 +62,98 @@
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="8dp"
                 android:text="Điện"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_bolt"
+                app:iconGravity="top"
+                app:iconSize="20dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSvcWater"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="8dp"
                 android:text="Nước"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_water_drop"
+                app:iconGravity="top"
+                app:iconSize="20dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSvcTopup"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="8dp"
                 android:text="Nạp ĐT"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_phone_topup"
+                app:iconGravity="top"
+                app:iconSize="20dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSvcFlight"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="8dp"
                 android:text="Máy bay"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_flight"
+                app:iconGravity="top"
+                app:iconSize="20dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSvcMovie"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="8dp"
                 android:text="Xem phim"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_movie"
+                app:iconGravity="top"
+                app:iconSize="20dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSvcHotel"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="8dp"
                 android:text="Khách sạn"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_hotel"
+                app:iconGravity="top"
+                app:iconSize="20dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSvcEcom"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="E-Commerce"
-                android:textSize="12sp" />
+                android:text="Mua sắm"
+                android:textSize="11sp"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_shopping_bag"
+                app:iconGravity="top"
+                app:iconSize="20dp" />
         </LinearLayout>
     </HorizontalScrollView>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -154,14 +193,14 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_card_rounded"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="16dp">
 
                 <TextView
                     android:id="@+id/tvSelectedServiceTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Điện lực TP.HCM (EVN)"
-                    android:textColor="@color/bank_teal"
+                    android:text="Điện lực TP.HCM"
+                    android:textColor="@color/bank_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -170,7 +209,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Đối tác: EVN_HCMC • Cổng thanh toán: PAYOO"
+                    android:text="Nhà cung cấp dịch vụ"
                     android:textColor="@color/bank_text_secondary"
                     android:textSize="12sp" />
 
@@ -178,8 +217,8 @@
                     android:id="@+id/tvRefInputLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="Mã khách hàng / Hợp đồng"
+                    android:layout_marginTop="12dp"
+                    android:text="Mã khách hàng"
                     android:textColor="@color/bank_text_secondary"
                     android:textSize="12sp" />
 
@@ -196,18 +235,18 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@drawable/bg_input_box"
-                        android:hint="Nhập mã khách hàng / SĐT"
-                        android:padding="10dp"
+                        android:hint="Nhập mã khách hàng hoặc SĐT"
+                        android:padding="12dp"
                         android:text="PE010012345"
                         android:textColor="@color/bank_text_primary"
                         android:textSize="14sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnLookupBillOrCarrier"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                        style="@style/Widget.BakaBank.Button.Glass"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="8dp"
                         android:text="Tra cứu"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -216,20 +255,19 @@
                     android:id="@+id/tvLookupResult"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="8dp"
                     android:background="@drawable/bg_badge_info"
-                    android:padding="8dp"
+                    android:padding="10dp"
                     android:textColor="@color/status_info_text"
                     android:textSize="12sp"
                     android:visibility="gone" />
 
-                <!-- Catalog Quick Picks (for Topup / Flight / Movie / Hotel / Ecommerce) -->
                 <TextView
                     android:id="@+id/tvQuickOptionsLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="Chọn nhanh gói dịch vụ mẫu:"
+                    android:layout_marginTop="12dp"
+                    android:text="Chọn nhanh gói dịch vụ:"
                     android:textColor="@color/bank_text_secondary"
                     android:textSize="12sp" />
 
@@ -237,13 +275,13 @@
                     android:id="@+id/containerQuickOptions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="6dp"
                     android:orientation="vertical" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:text="Số tiền thanh toán (VNĐ)"
                     android:textColor="@color/bank_text_secondary"
                     android:textSize="12sp" />
@@ -256,17 +294,17 @@
                     android:background="@drawable/bg_input_box"
                     android:hint="Nhập số tiền"
                     android:inputType="number"
-                    android:padding="10dp"
+                    android:padding="12dp"
                     android:text="845000"
                     android:textColor="@color/bank_primary"
-                    android:textSize="16sp"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="Ghi chú / Thông tin đơn"
+                    android:layout_marginTop="12dp"
+                    android:text="Ghi chú"
                     android:textColor="@color/bank_text_secondary"
                     android:textSize="12sp" />
 
@@ -276,8 +314,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_input_box"
-                    android:hint="Thông tin thanh toán"
-                    android:padding="10dp"
+                    android:hint="Nội dung thanh toán"
+                    android:padding="12dp"
                     android:textColor="@color/bank_text_primary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -296,23 +334,21 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPayUtility"
+                style="@style/Widget.BakaBank.Button.Primary"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:backgroundTint="@color/bank_teal"
-                android:paddingVertical="12dp"
-                android:text="Thanh toán qua Xác thực OTP / Biometric"
-                android:textColor="@color/white"
-                android:textStyle="bold" />
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:text="Tiếp tục thanh toán"
+                android:textSize="15sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="20dp"
                 android:layout_marginBottom="8dp"
-                android:text="ĐƠN HÀNG TIỆN ÍCH ĐÃ LƯU (SQLITE)"
-                android:textColor="@color/bank_text_secondary"
-                android:textSize="12sp"
+                android:text="Đơn hàng gần đây"
+                android:textColor="@color/bank_text_primary"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <LinearLayout

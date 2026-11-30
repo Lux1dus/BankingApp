@@ -1,24 +1,34 @@
 package com.example.bankingapp.features.corebanking
 
+import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.R
 import com.example.bankingapp.common.model.UserStatus
+import com.example.bankingapp.common.utils.AvatarStorageHelper
 import com.example.bankingapp.common.utils.FormatAndSecurityUtils
+import com.example.bankingapp.common.utils.ThemePreferenceManager
 import com.example.bankingapp.features.security.EkycStatus
 import com.example.bankingapp.features.transactions.DemoSessionProvider
 import com.google.android.material.button.MaterialButton
 
 class CustomerProfileActivity : AppCompatActivity() {
 
+    private lateinit var tvProfileAvatar: TextView
+    private lateinit var ivProfileAvatar: ImageView
+    private lateinit var tvProfileDisplayName: TextView
     private lateinit var tvProfileMeta: TextView
     private lateinit var tvProfileUserStatus: TextView
     private lateinit var tvProfileEkycStatus: TextView
@@ -30,8 +40,32 @@ class CustomerProfileActivity : AppCompatActivity() {
     private lateinit var etNewPassword: EditText
     private lateinit var etConfirmPassword: EditText
     private lateinit var tvPasswordMessage: TextView
+    private lateinit var btnToggleTheme: ImageView
+
+    private val captureAvatarLauncher = registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap: Bitmap? ->
+        val userId = DemoSessionProvider.activeCustomerId()
+        if (bitmap != null) {
+            AvatarStorageHelper.saveAvatarBitmap(this, userId, bitmap)
+            bindProfileData()
+            Toast.makeText(this, "Đã lưu ảnh đại diện mới từ máy ảnh", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val uploadAvatarLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        val userId = DemoSessionProvider.activeCustomerId()
+        if (uri != null) {
+            val saved = AvatarStorageHelper.saveAvatarFromUri(this, userId, uri)
+            if (saved != null) {
+                bindProfileData()
+                Toast.makeText(this, "Đã tải ảnh đại diện lên thành công", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Không thể đọc tệp ảnh đã chọn", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemePreferenceManager.applySavedTheme(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_customer_profile)
@@ -41,6 +75,9 @@ class CustomerProfileActivity : AppCompatActivity() {
             insets
         }
 
+        tvProfileAvatar = findViewById(R.id.tvProfileAvatar)
+        ivProfileAvatar = findViewById(R.id.ivProfileAvatar)
+        tvProfileDisplayName = findViewById(R.id.tvProfileDisplayName)
         tvProfileMeta = findViewById(R.id.tvProfileMeta)
         tvProfileUserStatus = findViewById(R.id.tvProfileUserStatus)
         tvProfileEkycStatus = findViewById(R.id.tvProfileEkycStatus)
@@ -52,8 +89,18 @@ class CustomerProfileActivity : AppCompatActivity() {
         etNewPassword = findViewById(R.id.etNewPassword)
         etConfirmPassword = findViewById(R.id.etConfirmPassword)
         tvPasswordMessage = findViewById(R.id.tvPasswordMessage)
+        btnToggleTheme = findViewById(R.id.btnToggleTheme)
+
+        updateThemeIcon()
+        btnToggleTheme.setOnClickListener {
+            ThemePreferenceManager.toggleTheme(this)
+            updateThemeIcon()
+        }
 
         findViewById<MaterialButton>(R.id.btnBack).setOnClickListener { finish() }
+        findViewById<MaterialButton>(R.id.btnCaptureAvatar).setOnClickListener { launchCameraCapture() }
+        findViewById<FrameLayout>(R.id.avatarFrame).setOnClickListener { uploadAvatarLauncher.launch("image/*") }
+        findViewById<MaterialButton>(R.id.btnUploadAvatar).setOnClickListener { uploadAvatarLauncher.launch("image/*") }
         findViewById<MaterialButton>(R.id.btnSaveProfile).setOnClickListener { saveProfile() }
         findViewById<MaterialButton>(R.id.btnChangePassword).setOnClickListener { changePassword() }
 
@@ -62,7 +109,21 @@ class CustomerProfileActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        updateThemeIcon()
         bindProfileData()
+    }
+
+    private fun updateThemeIcon() {
+        val isDark = ThemePreferenceManager.isDarkMode(this)
+        btnToggleTheme.setImageResource(if (isDark) R.drawable.ic_sun else R.drawable.ic_moon)
+    }
+
+    private fun launchCameraCapture() {
+        try {
+            captureAvatarLauncher.launch(null)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Thiết bị chưa sẵn sàng camera", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun bindProfileData() {
@@ -74,14 +135,12 @@ class CustomerProfileActivity : AppCompatActivity() {
             return
         }
 
-        tvProfileMeta.text = buildString {
-            append("User ID: ${user.userId}\n")
-            append("Tên đăng nhập: ${user.username}\n")
-            append("Vai trò: ${user.role.name}\n")
-            append("Ngày tạo: ${FormatAndSecurityUtils.formatTimestamp(user.createdAt)}")
-        }
+        val initials = FormatAndSecurityUtils.extractInitials(user.fullName, "KH")
+        AvatarStorageHelper.bindAvatar(this, userId, ivProfileAvatar, tvProfileAvatar, initials)
+        tvProfileDisplayName.text = user.fullName
+        tvProfileMeta.text = "@${user.username} • Ngày tham gia: ${FormatAndSecurityUtils.formatTimestamp(user.createdAt).substringBefore(" ")}"
 
-        tvProfileUserStatus.text = user.status.name
+        tvProfileUserStatus.text = if (user.status == UserStatus.ACTIVE) "Hoạt động" else "Đã khóa"
         if (user.status == UserStatus.ACTIVE) {
             tvProfileUserStatus.setBackgroundResource(R.drawable.bg_badge_success)
             tvProfileUserStatus.setTextColor(ContextCompat.getColor(this, R.color.status_success_text))
@@ -93,22 +152,22 @@ class CustomerProfileActivity : AppCompatActivity() {
         val latestEkyc = DemoSessionProvider.securityService.getLatestEkycForUser(userId)
         when (latestEkyc?.status) {
             EkycStatus.APPROVED -> {
-                tvProfileEkycStatus.text = "eKYC: APPROVED"
+                tvProfileEkycStatus.text = "Đã định danh"
                 tvProfileEkycStatus.setBackgroundResource(R.drawable.bg_badge_success)
                 tvProfileEkycStatus.setTextColor(ContextCompat.getColor(this, R.color.status_success_text))
             }
             EkycStatus.REJECTED -> {
-                tvProfileEkycStatus.text = "eKYC: REJECTED"
+                tvProfileEkycStatus.text = "Cần bổ sung"
                 tvProfileEkycStatus.setBackgroundResource(R.drawable.bg_badge_error)
                 tvProfileEkycStatus.setTextColor(ContextCompat.getColor(this, R.color.status_error_text))
             }
             EkycStatus.PENDING -> {
-                tvProfileEkycStatus.text = "eKYC: PENDING"
+                tvProfileEkycStatus.text = "Chờ duyệt"
                 tvProfileEkycStatus.setBackgroundResource(R.drawable.bg_badge_warning)
                 tvProfileEkycStatus.setTextColor(ContextCompat.getColor(this, R.color.status_warning_text))
             }
             null -> {
-                tvProfileEkycStatus.text = "eKYC: CHƯA NỘP"
+                tvProfileEkycStatus.text = "Chưa định danh"
                 tvProfileEkycStatus.setBackgroundResource(R.drawable.bg_badge_info)
                 tvProfileEkycStatus.setTextColor(ContextCompat.getColor(this, R.color.status_info_text))
             }

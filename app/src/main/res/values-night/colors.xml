@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- BakaBank Dark Mode: Obsidian Noir, Smoked Amber Glass & Champagne Gold -->
+    <color name="bank_primary">#F2BC41</color>
+    <color name="bank_primary_dark">#14100B</color>
+    <color name="bank_primary_light">#332714</color>
+    <color name="bank_gold_bright">#FAD062</color>
+    <color name="bank_gold_end">#D99316</color>
+    <color name="bank_accent">#E5A924</color>
+    <color name="bank_teal">#34C2A6</color>
+
+    <color name="bank_bg">#120F0B</color>
+    <color name="bank_surface">#1B1610</color>
+    <color name="bank_surface_glass">#CC261F17</color>
+    <color name="bank_surface_glass_strong">#E6241D15</color>
+    <color name="bank_glass_stroke">#4DF4BC3A</color>
+    <color name="bank_card_bg">#1E1811</color>
+    <color name="bank_input_bg">#261F16</color>
+    <color name="bank_filter_bar_bg">#17120D</color>
+
+    <color name="bank_text_primary">#FBF4E4</color>
+    <color name="bank_text_secondary">#BBA98D</color>
+    <color name="bank_text_on_gold">#1C1305</color>
+    <color name="bank_divider">#332A1F</color>
+
+    <!-- Header & Navigation Surfaces -->
+    <color name="bank_sky_top">#2E2210</color>
+    <color name="bank_sky_mid">#1D160E</color>
+    <color name="bank_sky_end">#120F0B</color>
+    <color name="bank_header_start">#221A10</color>
+    <color name="bank_header_end">#332614</color>
+    <color name="bank_header_text">#FBF4E4</color>
+    <color name="bank_officer_dark">#18130D</color>
+    <color name="bank_officer_mid">#2A2115</color>
+    <color name="bank_nav_start">#221A11</color>
+    <color name="bank_nav_mid">#2E2316</color>
+    <color name="bank_nav_end">#1B150E</color>
+    <color name="bank_nav_stroke">#66F4BC3A</color>
+
+    <!-- Login Glassmorphism Tokens -->
+    <color name="bank_login_top">#14100B</color>
+    <color name="bank_login_mid">#261C0E</color>
+    <color name="bank_login_end">#120E0A</color>
+    <color name="bank_login_card_fill">#2BFFFFFF</color>
+    <color name="bank_login_card_stroke">#52F4BC3A</color>
+    <color name="bank_login_text">#FBF4E4</color>
+    <color name="bank_login_subtext">#C9B89C</color>
+    <color name="bank_navy_dark">#120E09</color>
+    <color name="bank_navy_mid">#241B10</color>
+    <color name="bank_ice_cta">#F2BC41</color>
+    <color name="bank_ice_cta_text">#1C1305</color>
+    <color name="bank_badge_pink">#E05D50</color>
+
+    <!-- Dark Retro Pastel Squircle Tile Surfaces -->
+    <color name="tile_gold_bg">#332713</color>
+    <color name="tile_teal_bg">#152E28</color>
+    <color name="tile_amber_bg">#362512</color>
+    <color name="tile_violet_bg">#2B2136</color>
+    <color name="tile_rose_bg">#351E22</color>
+    <color name="tile_cyan_bg">#172B33</color>
+
+    <!-- Dark Status Colors -->
+    <color name="status_success_bg">#163026</color>
+    <color name="status_success_text">#4ADEA8</color>
+    <color name="status_warning_bg">#362712</color>
+    <color name="status_warning_text">#FBBF24</color>
+    <color name="status_error_bg">#38191E</color>
+    <color name="status_error_text">#FB7185</color>
+    <color name="status_purple_bg">#2B203B</color>
+    <color name="status_purple_text">#C4B5FD</color>
+    <color name="status_info_bg">#332713</color>
+    <color name="status_info_text">#F7C854</color>
+</resources>

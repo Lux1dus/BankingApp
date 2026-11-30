@@ -2,8 +2,10 @@ package com.example.bankingapp.features.corebanking
 
 import android.app.AlertDialog
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -92,7 +94,7 @@ class AccountManagementActivity : AppCompatActivity() {
 
         if (filtered.isEmpty()) {
             val emptyTv = TextView(this).apply {
-                text = "Không có tài khoản nào thuộc loại này."
+                text = "Không có tài khoản nào thuộc mục này."
                 setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.bank_text_secondary))
                 textSize = 14f
                 gravity = Gravity.CENTER
@@ -111,37 +113,48 @@ class AccountManagementActivity : AppCompatActivity() {
         }
     }
 
-    private fun buildBaseCard(acc: BankAccount, typeTitle: String, titleColorRes: Int): LinearLayout {
+    private fun buildVisualBankCard(
+        acc: BankAccount,
+        typeTitle: String,
+        balanceLabel: String,
+        balanceValue: BigDecimal,
+        cardBgRes: Int
+    ): LinearLayout {
         val dp = resources.displayMetrics.density
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_card_rounded)
-            val pad = (14 * dp).toInt()
+            setBackgroundResource(cardBgRes)
+            elevation = 4f * dp
+            val pad = (18 * dp).toInt()
             setPadding(pad, pad, pad, pad)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                bottomMargin = (12 * dp).toInt()
-            }
+            )
         }
 
+        // Top row: Card type + Status pill
         val headerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
         val titleTv = TextView(this).apply {
-            text = "$typeTitle • ${acc.accountNumber}"
-            setTextColor(ContextCompat.getColor(this@AccountManagementActivity, titleColorRes))
-            textSize = 15f
+            text = typeTitle.uppercase()
+            setTextColor(Color.parseColor("#FFF3C4"))
+            textSize = 11f
+            letterSpacing = 0.08f
             setTypeface(null, android.graphics.Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val statusTv = TextView(this).apply {
-            text = acc.status.name
+            text = when (acc.status) {
+                AccountStatus.ACTIVE -> "Hoạt động"
+                AccountStatus.FROZEN -> "Tạm khóa"
+                AccountStatus.CLOSED -> "Đã đóng"
+            }
             textSize = 11f
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setPadding((8 * dp).toInt(), (4 * dp).toInt(), (8 * dp).toInt(), (4 * dp).toInt())
+            setPadding((9 * dp).toInt(), (4 * dp).toInt(), (9 * dp).toInt(), (4 * dp).toInt())
             if (acc.status == AccountStatus.ACTIVE) {
                 setBackgroundResource(R.drawable.bg_badge_success)
                 setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.status_success_text))
@@ -153,248 +166,288 @@ class AccountManagementActivity : AppCompatActivity() {
         headerRow.addView(titleTv)
         headerRow.addView(statusTv)
         card.addView(headerRow)
-        return card
-    }
 
-    private fun buildCheckingCard(acc: BankAccount): LinearLayout {
-        val dp = resources.displayMetrics.density
-        val card = buildBaseCard(acc, "Tài khoản Thanh toán (CHECKING)", R.color.bank_primary)
-
-        val balanceTv = TextView(this).apply {
-            text = "Số dư khả dụng: ${FormatAndSecurityUtils.formatVnd(acc.balance)}"
-            setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.bank_text_primary))
-            textSize = 16f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt())
-        }
-        val metaTv = TextView(this).apply {
-            text = "Mã TK: ${acc.accountId} | Tiền tệ: ${acc.currency}\n" +
-                "Ngày mở: ${FormatAndSecurityUtils.formatTimestamp(acc.createdAt)}"
-            setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.bank_text_secondary))
-            textSize = 12f
-        }
-        card.addView(balanceTv)
-        card.addView(metaTv)
-
-        val btnRow = LinearLayout(this).apply {
+        // Chip + Account Number Row
+        val chipRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, (10 * dp).toInt(), 0, 0)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, (14 * dp).toInt(), 0, (10 * dp).toInt())
         }
-        val btnDeposit = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = "Nạp / Rút"
-            textSize = 11f
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginEnd = (4 * dp).toInt()
+        val chipIcon = ImageView(this).apply {
+            setImageResource(R.drawable.ic_card_chip)
+            layoutParams = LinearLayout.LayoutParams((32 * dp).toInt(), (24 * dp).toInt()).apply {
+                marginEnd = (12 * dp).toInt()
             }
-            setOnClickListener { startActivity(Intent(this@AccountManagementActivity, DepositWithdrawActivity::class.java)) }
         }
-        val btnTransfer = MaterialButton(this).apply {
-            text = "Chuyển tiền"
+        val accNumTv = TextView(this).apply {
+            text = acc.accountNumber.chunked(4).joinToString("  ")
+            setTextColor(Color.WHITE)
+            textSize = 16f
+            letterSpacing = 0.08f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        }
+        chipRow.addView(chipIcon)
+        chipRow.addView(accNumTv)
+        card.addView(chipRow)
+
+        val labelTv = TextView(this).apply {
+            text = balanceLabel
+            setTextColor(Color.parseColor("#FFF3D6"))
             textSize = 11f
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginStart = (4 * dp).toInt()
-                marginEnd = (4 * dp).toInt()
-            }
-            setOnClickListener { startActivity(Intent(this@AccountManagementActivity, TransferActivity::class.java)) }
         }
-        val btnHistory = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = "Lịch sử"
-            textSize = 11f
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginStart = (4 * dp).toInt()
-            }
-            setOnClickListener { startActivity(Intent(this@AccountManagementActivity, TransactionHistoryActivity::class.java)) }
+        val balanceTv = TextView(this).apply {
+            text = FormatAndSecurityUtils.formatVnd(balanceValue)
+            setTextColor(Color.WHITE)
+            textSize = 22f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(0, (2 * dp).toInt(), 0, (2 * dp).toInt())
         }
-        btnRow.addView(btnDeposit)
-        btnRow.addView(btnTransfer)
-        btnRow.addView(btnHistory)
-        card.addView(btnRow)
+        card.addView(labelTv)
+        card.addView(balanceTv)
+
         return card
     }
 
-    private fun buildSavingCard(acc: BankAccount): LinearLayout {
+    private fun buildActionTile(iconRes: Int, label: String, onClick: () -> Unit): LinearLayout {
         val dp = resources.displayMetrics.density
-        val card = buildBaseCard(acc, "Tài khoản Tiết kiệm (SAVING)", R.color.bank_teal)
-
-        val accountService = DemoSessionProvider.accountService
-        val savingDetail = accountService.getSavingDetail(acc.accountId)
-        val rate = savingDetail?.let { accountService.getSavingRateById(it.rateId) }
-
-        val balanceTv = TextView(this).apply {
-            text = "Số dư gốc: ${FormatAndSecurityUtils.formatVnd(acc.balance)}"
-            setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.bank_teal))
-            textSize = 16f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt())
-        }
-
-        val infoStr = if (savingDetail != null && rate != null) {
-            "• Kỳ hạn gửi: ${rate.termMonths} tháng (${rate.rateId})\n" +
-                "• Lãi suất hiện tại: ${rate.interestRate}%/năm\n" +
-                "• Lợi nhuận ước tính/tháng: ${FormatAndSecurityUtils.formatVnd(savingDetail.monthlyProfit)}\n" +
-                "• Ngày đáo hạn: ${FormatAndSecurityUtils.formatTimestamp(savingDetail.maturityDate)}\n" +
-                "• Tự động tái tục: ${if (savingDetail.autoRenew) "Bật" else "Tắt"}"
-        } else {
-            "• Lãi suất áp dụng: Theo biểu lãi suất ngân hàng\n• Tiền tệ: ${acc.currency}"
-        }
-
-        val detailTv = TextView(this).apply {
-            text = infoStr
-            setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.bank_text_secondary))
-            textSize = 12f
-            setLineSpacing(3f * dp, 1f)
-        }
-        card.addView(balanceTv)
-        card.addView(detailTv)
-
-        if (savingDetail != null) {
-            val profitBadge = TextView(this).apply {
-                text = "Lợi nhuận hàng tháng: +${FormatAndSecurityUtils.formatVnd(savingDetail.monthlyProfit)}/tháng"
-                setBackgroundResource(R.drawable.bg_badge_success)
-                setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.status_success_text))
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundResource(R.drawable.bg_card_rounded)
+            val padV = (12 * dp).toInt()
+            val padH = (8 * dp).toInt()
+            setPadding(padH, padV, padH, padV)
+            isClickable = true
+            isFocusable = true
+            val outValue = android.util.TypedValue()
+            context.theme.resolveAttribute(android.R.attr.selectableItemBackground, outValue, true)
+            setBackgroundResource(R.drawable.bg_card_rounded)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = (6 * dp).toInt()
+            }
+            val iconView = ImageView(context).apply {
+                setImageResource(iconRes)
+                setColorFilter(ContextCompat.getColor(context, R.color.bank_primary))
+                layoutParams = LinearLayout.LayoutParams((22 * dp).toInt(), (22 * dp).toInt())
+            }
+            val textView = TextView(context).apply {
+                text = label
                 textSize = 12f
+                gravity = Gravity.CENTER
+                setTextColor(ContextCompat.getColor(context, R.color.bank_text_primary))
                 setTypeface(null, android.graphics.Typeface.BOLD)
-                setPadding((10 * dp).toInt(), (7 * dp).toInt(), (10 * dp).toInt(), (7 * dp).toInt())
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    topMargin = (8 * dp).toInt()
-                }
+                setPadding(0, (6 * dp).toInt(), 0, 0)
             }
-            card.addView(profitBadge)
+            addView(iconView)
+            addView(textView)
+            setOnClickListener { onClick() }
         }
-
-        val btnRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, (10 * dp).toInt(), 0, 0)
-        }
-        val btnDeposit = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = "Nạp thêm tiền"
-            textSize = 11f
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginEnd = (4 * dp).toInt()
-            }
-            setOnClickListener { startActivity(Intent(this@AccountManagementActivity, DepositWithdrawActivity::class.java)) }
-        }
-        val btnHistory = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = "Xem lịch sử"
-            textSize = 11f
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginStart = (4 * dp).toInt()
-            }
-            setOnClickListener { startActivity(Intent(this@AccountManagementActivity, TransactionHistoryActivity::class.java)) }
-        }
-        btnRow.addView(btnDeposit)
-        btnRow.addView(btnHistory)
-        card.addView(btnRow)
-        return card
     }
 
-    private fun buildMortgageCard(acc: BankAccount): LinearLayout {
+    private fun wrapWithSectionMargin(): LinearLayout {
         val dp = resources.displayMetrics.density
-        val card = buildBaseCard(acc, "Tài khoản Vay thế chấp (MORTGAGE)", R.color.bank_accent)
-
-        val detail = DemoSessionProvider.accountService.getMortgageDetail(acc.accountId)
-        if (detail == null) {
-            val tv = TextView(this).apply {
-                text = "Dư nợ còn lại: ${FormatAndSecurityUtils.formatVnd(acc.balance)}"
-                textSize = 14f
-            }
-            card.addView(tv)
-            return card
-        }
-
-        val debtTv = TextView(this).apply {
-            text = "Dư nợ còn lại: ${FormatAndSecurityUtils.formatVnd(detail.remainingDebt)}"
-            setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.bank_accent))
-            textSize = 16f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt())
-        }
-
-        val monthlyAmt = detail.monthlyPayment()
-        val biWeeklyAmt = detail.biWeeklyPayment()
-        val freqLabel = if (detail.paymentFrequency == PaymentFrequency.MONTHLY) "Theo Tháng (Monthly)" else "Mỗi 2 Tuần (Bi-Weekly)"
-
-        val infoTv = TextView(this).apply {
-            text = "• Tổng khoản vay ban đầu: ${FormatAndSecurityUtils.formatVnd(detail.totalLoan)}\n" +
-                "• Kỳ hạn vay: ${detail.termMonths} tháng | Lãi suất: ${detail.interestRate}%/năm\n" +
-                "• Kỳ trả đang chọn: $freqLabel\n" +
-                "• Số tiền trả theo Tháng: ${FormatAndSecurityUtils.formatVnd(monthlyAmt)}/tháng\n" +
-                "• Số tiền trả mỗi 2 Tuần: ${FormatAndSecurityUtils.formatVnd(biWeeklyAmt)}/2 tuần\n" +
-                "• Ngày đến hạn kế tiếp: ${FormatAndSecurityUtils.formatTimestamp(detail.nextDueDate)}"
-            setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.bank_text_secondary))
-            textSize = 12f
-            setLineSpacing(3f * dp, 1f)
-        }
-        card.addView(debtTv)
-        card.addView(infoTv)
-
-        val activePaymentBadge = TextView(this).apply {
-            val unit = if (detail.paymentFrequency == PaymentFrequency.MONTHLY) "tháng" else "2 tuần"
-            text = "Kỳ thanh toán hiện hành: ${FormatAndSecurityUtils.formatVnd(detail.paymentAmount)} / $unit"
-            setBackgroundResource(R.drawable.bg_badge_purple)
-            setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.status_purple_text))
-            textSize = 12f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setPadding((10 * dp).toInt(), (7 * dp).toInt(), (10 * dp).toInt(), (7 * dp).toInt())
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply {
-                topMargin = (8 * dp).toInt()
+                bottomMargin = (20 * dp).toInt()
             }
         }
-        card.addView(activePaymentBadge)
+    }
 
-        val btnToggleFreq = MaterialButton(this).apply {
+    private fun buildCheckingCard(acc: BankAccount): LinearLayout {
+        val dp = resources.displayMetrics.density
+        val wrapper = wrapWithSectionMargin()
+
+        val visualCard = buildVisualBankCard(
+            acc = acc,
+            typeTitle = "Tài khoản Thanh toán",
+            balanceLabel = "Số dư khả dụng",
+            balanceValue = acc.balance,
+            cardBgRes = R.drawable.bg_card_checking_metallic
+        )
+        val openDateTv = TextView(this).apply {
+            text = "Chủ thẻ: ${acc.ownerName} • Mở ngày ${FormatAndSecurityUtils.formatTimestamp(acc.createdAt).substringBefore(" ")}"
+            setTextColor(Color.parseColor("#FFF3D6"))
+            textSize = 11f
+            setPadding(0, (8 * dp).toInt(), 0, 0)
+        }
+        visualCard.addView(openDateTv)
+        wrapper.addView(visualCard)
+
+        // 3 Icon Action Tiles under card (MB Card screen style)
+        val actionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, (10 * dp).toInt(), 0, 0)
+        }
+        actionRow.addView(buildActionTile(R.drawable.ic_swap_horiz, "Chuyển tiền") {
+            startActivity(Intent(this, TransferActivity::class.java))
+        })
+        actionRow.addView(buildActionTile(R.drawable.ic_deposit, "Nạp / Rút") {
+            startActivity(Intent(this, DepositWithdrawActivity::class.java))
+        })
+        actionRow.addView(buildActionTile(R.drawable.ic_history, "Lịch sử") {
+            startActivity(Intent(this, TransactionHistoryActivity::class.java))
+        }.apply {
+            (layoutParams as LinearLayout.LayoutParams).marginEnd = 0
+        })
+        wrapper.addView(actionRow)
+        return wrapper
+    }
+
+    private fun buildSavingCard(acc: BankAccount): LinearLayout {
+        val dp = resources.displayMetrics.density
+        val wrapper = wrapWithSectionMargin()
+        val accountService = DemoSessionProvider.accountService
+        val savingDetail = accountService.getSavingDetail(acc.accountId)
+        val rate = savingDetail?.let { accountService.getSavingRateById(it.rateId) }
+
+        val visualCard = buildVisualBankCard(
+            acc = acc,
+            typeTitle = "Sổ Tiết kiệm trực tuyến",
+            balanceLabel = "Số tiền gửi gốc",
+            balanceValue = acc.balance,
+            cardBgRes = R.drawable.bg_card_saving_emerald
+        )
+        if (savingDetail != null && rate != null) {
+            val rateRow = TextView(this).apply {
+                text = "Kỳ hạn ${rate.termMonths} tháng • Lãi suất ${rate.interestRate}%/năm • +${FormatAndSecurityUtils.formatVnd(savingDetail.monthlyProfit)}/tháng"
+                setTextColor(Color.parseColor("#CCFBF1"))
+                textSize = 11f
+                setPadding(0, (8 * dp).toInt(), 0, 0)
+            }
+            visualCard.addView(rateRow)
+        }
+        wrapper.addView(visualCard)
+
+        // Detail white card + action tiles
+        if (savingDetail != null && rate != null) {
+            val infoCard = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundResource(R.drawable.bg_card_rounded)
+                val pad = (14 * dp).toInt()
+                setPadding(pad, pad, pad, pad)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    topMargin = (10 * dp).toInt()
+                }
+            }
+            infoCard.addView(TextView(this).apply {
+                text = "Đáo hạn: ${FormatAndSecurityUtils.formatTimestamp(savingDetail.maturityDate)} • Tự động tái tục: ${if (savingDetail.autoRenew) "Bật" else "Tắt"}"
+                setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.bank_text_secondary))
+                textSize = 12f
+            })
+            wrapper.addView(infoCard)
+        }
+
+        val actionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, (10 * dp).toInt(), 0, 0)
+        }
+        actionRow.addView(buildActionTile(R.drawable.ic_deposit, "Gửi thêm tiền") {
+            startActivity(Intent(this, DepositWithdrawActivity::class.java))
+        })
+        actionRow.addView(buildActionTile(R.drawable.ic_history, "Lịch sử gửi") {
+            startActivity(Intent(this, TransactionHistoryActivity::class.java))
+        }.apply {
+            (layoutParams as LinearLayout.LayoutParams).marginEnd = 0
+        })
+        wrapper.addView(actionRow)
+        return wrapper
+    }
+
+    private fun buildMortgageCard(acc: BankAccount): LinearLayout {
+        val dp = resources.displayMetrics.density
+        val wrapper = wrapWithSectionMargin()
+        val detail = DemoSessionProvider.accountService.getMortgageDetail(acc.accountId)
+
+        val visualCard = buildVisualBankCard(
+            acc = acc,
+            typeTitle = "Khoản vay thế chấp",
+            balanceLabel = "Dư nợ còn lại",
+            balanceValue = detail?.remainingDebt ?: acc.balance,
+            cardBgRes = R.drawable.bg_card_mortgage_obsidian
+        )
+        if (detail != null) {
+            val unit = if (detail.paymentFrequency == PaymentFrequency.MONTHLY) "tháng" else "2 tuần"
+            val subTv = TextView(this).apply {
+                text = "Kỳ hạn ${detail.termMonths} tháng • Lãi suất ${detail.interestRate}%/năm • Trả ${FormatAndSecurityUtils.formatVnd(detail.paymentAmount)}/$unit"
+                setTextColor(Color.parseColor("#CBD5E1"))
+                textSize = 11f
+                setPadding(0, (8 * dp).toInt(), 0, 0)
+            }
+            visualCard.addView(subTv)
+        }
+        wrapper.addView(visualCard)
+
+        if (detail == null) return wrapper
+
+        // Clean schedule summary card
+        val detailCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_card_rounded)
+            val pad = (14 * dp).toInt()
+            setPadding(pad, pad, pad, pad)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (10 * dp).toInt()
+            }
+        }
+        val freqLabel = if (detail.paymentFrequency == PaymentFrequency.MONTHLY) "Hàng tháng" else "Mỗi 2 tuần"
+        detailCard.addView(TextView(this).apply {
+            text = "Khoản vay gốc: ${FormatAndSecurityUtils.formatVnd(detail.totalLoan)}\n" +
+                "Lịch trả góp: $freqLabel • Đến hạn: ${FormatAndSecurityUtils.formatTimestamp(detail.nextDueDate).substringBefore(" ")}"
+            setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.bank_text_secondary))
+            textSize = 12f
+            setLineSpacing(3f * dp, 1f)
+        })
+
+        val payAmt = detail.paymentAmount.min(detail.remainingDebt)
+        val btnRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, (10 * dp).toInt(), 0, 0)
+        }
+        val btnToggleFreq = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             val targetFreq = if (detail.paymentFrequency == PaymentFrequency.MONTHLY) {
                 PaymentFrequency.BI_WEEKLY
             } else {
                 PaymentFrequency.MONTHLY
             }
-            text = if (targetFreq == PaymentFrequency.BI_WEEKLY) {
-                "Đổi sang lịch trả Mỗi 2 Tuần (Bi-Weekly)"
-            } else {
-                "Đổi sang lịch trả Hàng Tháng (Monthly)"
-            }
+            text = if (targetFreq == PaymentFrequency.BI_WEEKLY) "Trả mỗi 2 tuần" else "Trả hàng tháng"
             textSize = 12f
-            setBackgroundColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.bank_accent))
-            setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.white))
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = (8 * dp).toInt()
+            setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.bank_primary))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = (6 * dp).toInt()
             }
             setOnClickListener {
                 DemoSessionProvider.accountService.updateMortgagePaymentFrequency(acc.accountId, targetFreq)
+                val targetName = if (targetFreq == PaymentFrequency.MONTHLY) "Hàng tháng" else "Mỗi 2 tuần"
                 Toast.makeText(
                     this@AccountManagementActivity,
-                    "Đã đổi lịch trả góp sang ${targetFreq.name}",
+                    "Đã đổi lịch trả góp sang $targetName",
                     Toast.LENGTH_SHORT
                 ).show()
                 renderAccounts()
             }
         }
-        card.addView(btnToggleFreq)
-
-        val btnPayInstallment = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            val payAmt = detail.paymentAmount.min(detail.remainingDebt)
+        val btnPayInstallment = MaterialButton(this).apply {
             isEnabled = detail.remainingDebt.compareTo(BigDecimal.ZERO) > 0
             text = if (isEnabled) {
-                "Thanh toán 1 kỳ (${FormatAndSecurityUtils.formatVnd(payAmt)}) từ TK Checking"
+                "Đóng 1 kỳ (${FormatAndSecurityUtils.formatVnd(payAmt)})"
             } else {
-                "Đã tất toán hoàn toàn khoản vay"
+                "Đã tất toán"
             }
             textSize = 12f
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = (6 * dp).toInt()
-            }
+            setBackgroundResource(R.drawable.bg_btn_gold_primary)
+            backgroundTintList = null
+            setTextColor(ContextCompat.getColor(this@AccountManagementActivity, R.color.bank_text_on_gold))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             setOnClickListener {
                 val userAccounts = DemoSessionProvider.accountService.getAccountsByUserId(acc.userId)
                 val checkingAcc = userAccounts.firstOrNull {
@@ -403,18 +456,18 @@ class AccountManagementActivity : AppCompatActivity() {
                 if (checkingAcc == null) {
                     Toast.makeText(
                         this@AccountManagementActivity,
-                        "Không tìm thấy tài khoản Checking đang hoạt động để thanh toán",
+                        "Không tìm thấy tài khoản thanh toán đang hoạt động",
                         Toast.LENGTH_LONG
                     ).show()
                     return@setOnClickListener
                 }
                 AlertDialog.Builder(this@AccountManagementActivity)
-                    .setTitle("Thanh toán 1 kỳ Mortgage")
+                    .setTitle("Thanh toán kỳ hạn khoản vay")
                     .setMessage(
-                        "Thanh toán ${FormatAndSecurityUtils.formatVnd(payAmt)} từ Checking (${checkingAcc.accountNumber})?\n" +
-                            "Số dư Checking hiện tại: ${FormatAndSecurityUtils.formatVnd(checkingAcc.balance)}"
+                        "Thanh toán ${FormatAndSecurityUtils.formatVnd(payAmt)} từ tài khoản thanh toán ${checkingAcc.accountNumber}?\n" +
+                            "Số dư hiện tại: ${FormatAndSecurityUtils.formatVnd(checkingAcc.balance)}"
                     )
-                    .setPositiveButton("Xác nhận thanh toán") { _, _ ->
+                    .setPositiveButton("Xác nhận") { _, _ ->
                         try {
                             val updated = DemoSessionProvider.accountService.payMortgageInstallment(
                                 mortgageAccId = acc.accountId,
@@ -422,7 +475,7 @@ class AccountManagementActivity : AppCompatActivity() {
                             )
                             Toast.makeText(
                                 this@AccountManagementActivity,
-                                "Đã trả 1 kỳ! Dư nợ còn lại: ${FormatAndSecurityUtils.formatVnd(updated.remainingDebt)}",
+                                "Đã thanh toán 1 kỳ! Dư nợ còn lại: ${FormatAndSecurityUtils.formatVnd(updated.remainingDebt)}",
                                 Toast.LENGTH_LONG
                             ).show()
                             renderAccounts()
@@ -434,7 +487,10 @@ class AccountManagementActivity : AppCompatActivity() {
                     .show()
             }
         }
-        card.addView(btnPayInstallment)
-        return card
+        btnRow.addView(btnToggleFreq)
+        btnRow.addView(btnPayInstallment)
+        detailCard.addView(btnRow)
+        wrapper.addView(detailCard)
+        return wrapper
     }
 }

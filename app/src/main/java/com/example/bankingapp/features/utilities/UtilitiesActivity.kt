@@ -124,7 +124,7 @@ class UtilitiesActivity : AppCompatActivity() {
         displayedAccounts = DemoSessionProvider.accountService.getAccountsByUserId(userId)
             .filter { it.accountType != AccountType.MORTGAGE }
         val labels = displayedAccounts.map { acc ->
-            "${acc.accountType.name} (${acc.accountNumber}) — ${FormatAndSecurityUtils.formatVnd(acc.balance)}"
+            "${FormatAndSecurityUtils.accountTypeLabel(acc.accountType)} (${acc.accountNumber}) — ${FormatAndSecurityUtils.formatVnd(acc.balance)}"
         }
         spinnerUtilityAccount.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
         if (selectedPos < labels.size) {
@@ -134,7 +134,7 @@ class UtilitiesActivity : AppCompatActivity() {
 
     private fun selectServiceType(type: UtilityServiceType, activeBtn: MaterialButton) {
         selectedType = type
-        UiFilterHelper.highlightSelectedFilter(this, activeBtn, categoryButtons, R.color.bank_teal)
+        UiFilterHelper.highlightSelectedFilter(this, activeBtn, categoryButtons, R.color.bank_primary)
         tvUtilityError.visibility = View.GONE
         tvLookupResult.visibility = View.GONE
 
@@ -186,9 +186,9 @@ class UtilitiesActivity : AppCompatActivity() {
                 btnLookupBillOrCarrier.visibility = View.GONE
                 addQuickPicks(
                     listOf(
-                        "SGN → HAN Economy (1,850,000 VNĐ)" to ("1850000" to "Vé máy bay SGN → HAN Economy"),
-                        "SGN → DAD Khứ hồi (2,450,000 VNĐ)" to ("2450000" to "Vé máy bay SGN → DAD Khứ hồi"),
-                        "SGN → HAN Thương gia (12,500,000 VNĐ • Biometric)" to ("12500000" to "Vé Thương gia SGN → HAN")
+                        "SGN → HAN Phổ thông (1,850,000 VNĐ)" to ("1850000" to "Vé máy bay SGN - HAN Phổ thông"),
+                        "SGN → DAD Khứ hồi (2,450,000 VNĐ)" to ("2450000" to "Vé máy bay SGN - DAD Khứ hồi"),
+                        "SGN → HAN Thương gia (12,500,000 VNĐ)" to ("12500000" to "Vé Thương gia SGN - HAN")
                     )
                 )
             }
@@ -200,7 +200,7 @@ class UtilitiesActivity : AppCompatActivity() {
                 btnLookupBillOrCarrier.visibility = View.GONE
                 addQuickPicks(
                     listOf(
-                        "2 Vé 2D Standard (200,000 VNĐ)" to ("200000" to "2 Vé xem phim CGV Standard"),
+                        "2 Vé 2D Tiêu chuẩn (200,000 VNĐ)" to ("200000" to "2 Vé xem phim CGV Tiêu chuẩn"),
                         "2 Vé IMAX VIP (380,000 VNĐ)" to ("380000" to "2 Vé xem phim CGV IMAX VIP")
                     )
                 )
@@ -215,20 +215,20 @@ class UtilitiesActivity : AppCompatActivity() {
                     listOf(
                         "Phòng Deluxe Q1 1 đêm (1,650,000 VNĐ)" to ("1650000" to "Đặt phòng Deluxe Q1 1 đêm"),
                         "Resort Nha Trang 2 đêm (4,200,000 VNĐ)" to ("4200000" to "Đặt Resort Nha Trang 2 đêm"),
-                        "Villa Gia đình 3 đêm (11,500,000 VNĐ • Biometric)" to ("11500000" to "Đặt Villa 3 đêm")
+                        "Villa Gia đình 3 đêm (11,500,000 VNĐ)" to ("11500000" to "Đặt Villa 3 đêm")
                     )
                 )
             }
             UtilityServiceType.ECOMMERCE -> {
-                tvRefInputLabel.text = "Mã đơn hàng E-Commerce"
+                tvRefInputLabel.text = "Mã đơn hàng mua sắm"
                 etUtilityRef.setText("ORD-SHOPEE-889911")
                 etUtilityAmount.setText("650000")
-                etUtilityNote.setText("Thanh toán đơn hàng E-Commerce")
+                etUtilityNote.setText("Thanh toán đơn hàng mua sắm trực tuyến")
                 btnLookupBillOrCarrier.visibility = View.GONE
                 addQuickPicks(
                     listOf(
-                        "Đơn Phụ kiện Tech (650,000 VNĐ)" to ("650000" to "Thanh toán đơn Phụ kiện"),
-                        "Đơn Điện máy (14,900,000 VNĐ • Biometric)" to ("14900000" to "Thanh toán đơn Điện máy")
+                        "Đơn Phụ kiện Công nghệ (650,000 VNĐ)" to ("650000" to "Thanh toán đơn Phụ kiện"),
+                        "Đơn Điện máy (14,900,000 VNĐ)" to ("14900000" to "Thanh toán đơn Điện máy")
                     )
                 )
             }

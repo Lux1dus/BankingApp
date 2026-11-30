@@ -166,14 +166,14 @@ class TransactionHistoryActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER_VERTICAL
             }
             val typeTv = TextView(this).apply {
-                text = "${tx.transactionType.name} • ${tx.transactionId}"
+                text = "${FormatAndSecurityUtils.transactionTypeLabel(tx.transactionType)} • ${tx.transactionId}"
                 setTextColor(ContextCompat.getColor(this@TransactionHistoryActivity, R.color.bank_text_primary))
                 textSize = 13f
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             val statusTv = TextView(this).apply {
-                text = tx.status.name
+                text = FormatAndSecurityUtils.transactionStatusLabel(tx.status)
                 textSize = 11f
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 setPadding((8 * dp).toInt(), (4 * dp).toInt(), (8 * dp).toInt(), (4 * dp).toInt())
@@ -234,8 +234,8 @@ class TransactionHistoryActivity : AppCompatActivity() {
                     if (!tx.receiverName.isNullOrBlank()) append(" — ${tx.receiverName}")
                     append("\n")
                 }
-                append("Mô tả: ${tx.description}\n")
-                append("Xác thực: 2FA=${if (tx.is2faVerified) "OK" else "Chưa"} | Biometric=${if (tx.isBiometricVerified) "OK" else "Không/Chưa"}\n")
+                append("Nội dung: ${tx.description}\n")
+                append("Bảo mật: 2FA=${if (tx.is2faVerified) "Đã xác thực" else "Chưa"} | Sinh trắc học=${if (tx.isBiometricVerified) "Đã quét" else "Không"}\n")
                 append("Thời gian: ${FormatAndSecurityUtils.formatTimestamp(tx.createdAt)}")
             }
             val detailsTv = TextView(this).apply {
@@ -254,7 +254,7 @@ class TransactionHistoryActivity : AppCompatActivity() {
                     null,
                     com.google.android.material.R.attr.materialButtonOutlinedStyle
                 ).apply {
-                    text = "Hoàn tiền Demo (Refund)"
+                    text = "Hoàn tiền"
                     textSize = 11f
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.WRAP_CONTENT,

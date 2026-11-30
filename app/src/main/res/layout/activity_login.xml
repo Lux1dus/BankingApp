@@ -4,178 +4,341 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bank_bg"
-    android:orientation="vertical">
+    android:background="@drawable/bg_login_priority"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="18dp">
 
-    <!-- Gradient Hero Banner -->
+    <!-- Top Brand Header (BakaBank Retro Gold + Light/Dark Toggle) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_header_gradient_customer"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="36dp"
-        android:paddingBottom="32dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="8dp">
 
         <ImageView
-            android:layout_width="52dp"
-            android:layout_height="52dp"
-            android:background="#22FFFFFF"
-            android:contentDescription="Logo Ngân hàng"
-            android:padding="12dp"
-            android:src="@drawable/ic_bank_logo" />
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_icon_squircle_white"
+            android:contentDescription="Logo BakaBank"
+            android:padding="7dp"
+            android:src="@drawable/ic_bank_logo"
+            app:tint="@color/bank_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="BankingApp"
-            android:textColor="@color/white"
-            android:textSize="26sp"
+            android:layout_marginStart="10dp"
+            android:text="BakaBank"
+            android:textColor="@color/bank_login_text"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Ngân hàng số toàn diện • Bảo mật 2 lớp &amp; Sinh trắc học"
-            android:textColor="#D0D8FF"
-            android:textSize="12sp" />
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_badge_info"
+            android:letterSpacing="0.08"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="GOLD"
+            android:textColor="@color/status_info_text"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageView
+            android:id="@+id/btnToggleTheme"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_icon_squircle_white"
+            android:clickable="true"
+            android:contentDescription="Đổi giao diện Sáng / Tối"
+            android:focusable="true"
+            android:padding="9dp"
+            android:src="@drawable/ic_moon" />
     </LinearLayout>
 
+    <!-- Centered Retro Glassmorphic Card -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingVertical="16dp">
 
-            <!-- Elevated Login Form Card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card_rounded"
-                android:elevation="2dp"
+                android:background="@drawable/bg_login_glass_card"
+                android:elevation="4dp"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="24dp">
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_tile_blue"
+                    android:contentDescription="Xác thực bảo mật"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_shield_check"
+                    app:tint="@color/bank_primary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Đăng nhập tài khoản"
-                    android:textColor="@color/bank_text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:layout_marginTop="14dp"
+                    android:text="Chào mừng trở lại,"
+                    android:textColor="@color/bank_login_subtext"
+                    android:textSize="13sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Đăng nhập bằng tài khoản Khách hàng hoặc Bank Officer"
-                    android:textColor="@color/bank_text_secondary"
-                    android:textSize="12sp" />
+                    android:text="Đăng nhập BakaBank"
+                    android:textColor="@color/bank_login_text"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
 
+                <!-- Username Field -->
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:hint="Tên đăng nhập">
+                    android:layout_marginTop="20dp"
+                    android:hint="Tên đăng nhập"
+                    android:textColorHint="@color/bank_login_subtext"
+                    app:boxBackgroundColor="@color/bank_input_bg"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="@color/bank_primary"
+                    app:hintTextColor="@color/bank_primary"
+                    app:startIconDrawable="@drawable/ic_person"
+                    app:startIconTint="@color/bank_primary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/edtUsername"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="text"
-                        android:maxLines="1" />
+                        android:maxLines="1"
+                        android:textColor="@color/bank_login_text" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:hint="Mật khẩu"
-                    app:endIconMode="password_toggle">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/edtPassword"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textPassword"
-                        android:maxLines="1" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnLogin"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
-                    android:paddingVertical="12dp"
-                    android:text="Đăng nhập ngay"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    app:cornerRadius="12dp" />
-            </LinearLayout>
-
-            <!-- Demo Quick-Access Credentials Card -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_card_rounded"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="ĐIỀN NHANH TÀI KHOẢN DEMO"
-                    android:textColor="@color/bank_text_secondary"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="• Khách hàng: customer / 123456 (hoặc tranthibinh)\n• Bank Officer: officer / 123456  |  TK Khóa: lehoangcuong"
-                    android:textColor="@color/bank_text_secondary"
-                    android:textSize="12sp" />
-
+                <!-- Password Field + Biometric Visual Button -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="Mật khẩu"
+                        android:textColorHint="@color/bank_login_subtext"
+                        app:boxBackgroundColor="@color/bank_input_bg"
+                        app:boxCornerRadiusBottomEnd="14dp"
+                        app:boxCornerRadiusBottomStart="14dp"
+                        app:boxCornerRadiusTopEnd="14dp"
+                        app:boxCornerRadiusTopStart="14dp"
+                        app:boxStrokeColor="@color/bank_primary"
+                        app:endIconMode="password_toggle"
+                        app:endIconTint="@color/bank_login_subtext"
+                        app:hintTextColor="@color/bank_primary"
+                        app:startIconDrawable="@drawable/ic_lock"
+                        app:startIconTint="@color/bank_primary">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtPassword"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textPassword"
+                            android:maxLines="1"
+                            android:textColor="@color/bank_login_text" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <ImageView
+                        android:id="@+id/btnBiometricVisual"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="4dp"
+                        android:background="@drawable/bg_icon_squircle_white"
+                        android:clickable="true"
+                        android:contentDescription="Sinh trắc học"
+                        android:focusable="true"
+                        android:padding="11dp"
+                        android:src="@drawable/ic_fingerprint" />
+                </LinearLayout>
+
+                <!-- Subtle Inline Role Switcher Links -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnQuickCustomer"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="8dp"
                         android:text="Khách hàng"
-                        android:textSize="12sp" />
+                        android:textColor="@color/bank_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnQuickOfficer"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        android:text="Bank Officer"
-                        android:textColor="@color/bank_accent"
-                        android:textSize="12sp" />
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="8dp"
+                        android:text="Chuyên viên ngân hàng"
+                        android:textColor="@color/bank_login_subtext"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
+
+                <!-- Tactile Retro Gold CTA Button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLogin"
+                    style="@style/Widget.BakaBank.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="12dp"
+                    android:text="Đăng nhập"
+                    android:textSize="15sp" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
+
+    <!-- Bottom Quick-Fill Frosted Glass Dock -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_balance_glass_pill"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingVertical="8dp">
+
+        <LinearLayout
+            android:id="@+id/shortcutQuickCustomer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="4dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="Khách hàng"
+                android:src="@drawable/ic_person" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Khách hàng"
+                android:textColor="@color/bank_text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/shortcutQuickOfficer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="4dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="Chuyên viên"
+                android:src="@drawable/ic_verified_user"
+                app:tint="@color/bank_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Chuyên viên"
+                android:textColor="@color/bank_text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/shortcutQuickCustomer2"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="4dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="Khách hàng 2"
+                android:src="@drawable/ic_group" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Khách hàng 2"
+                android:textColor="@color/bank_text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

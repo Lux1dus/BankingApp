@@ -3,6 +3,7 @@ package com.example.bankingapp.features.transactions
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -43,6 +44,7 @@ class TransactionResultActivity : AppCompatActivity() {
             return
         }
 
+        val ivStatusIcon = findViewById<ImageView>(R.id.ivResultStatusIcon)
         val tvStatusBadge = findViewById<TextView>(R.id.tvResultStatusBadge)
         val tvAmount = findViewById<TextView>(R.id.tvResultAmount)
         val tvFailureReason = findViewById<TextView>(R.id.tvFailureReason)
@@ -53,17 +55,21 @@ class TransactionResultActivity : AppCompatActivity() {
         tvAmount.text = FormatAndSecurityUtils.formatVnd(tx.amount)
 
         if (tx.status == TransactionStatus.COMPLETED) {
-            tvStatusBadge.text = "GIAO DỊCH THÀNH CÔNG (COMPLETED)"
+            ivStatusIcon.setImageResource(R.drawable.ic_check_circle)
+            ivStatusIcon.setBackgroundResource(R.drawable.bg_tile_teal)
+            tvStatusBadge.text = "GIAO DỊCH THÀNH CÔNG"
             tvStatusBadge.setBackgroundResource(R.drawable.bg_badge_success)
             tvStatusBadge.setTextColor(ContextCompat.getColor(this, R.color.status_success_text))
             tvFailureReason.visibility = View.GONE
         } else {
-            tvStatusBadge.text = "GIAO DỊCH THẤT BẠI (${tx.status.name})"
+            ivStatusIcon.setImageResource(R.drawable.ic_error_circle)
+            ivStatusIcon.setBackgroundResource(R.drawable.bg_tile_rose)
+            tvStatusBadge.text = "GIAO DỊCH ${FormatAndSecurityUtils.transactionStatusLabel(tx.status).uppercase()}"
             tvStatusBadge.setBackgroundResource(R.drawable.bg_badge_error)
             tvStatusBadge.setTextColor(ContextCompat.getColor(this, R.color.status_error_text))
             val reason = DemoSessionProvider.transactionService.getFailureReason(tx.transactionId)
                 ?: "Không đủ điều kiện xác thực hoặc số dư"
-            tvFailureReason.text = "Lý do thất bại (Số dư không thay đổi): $reason"
+            tvFailureReason.text = "Lý do: $reason"
             tvFailureReason.visibility = View.VISIBLE
         }
 
@@ -73,12 +79,12 @@ class TransactionResultActivity : AppCompatActivity() {
 
         tvReceiptDetails.text = buildString {
             append("Mã giao dịch: ${tx.transactionId}\n")
-            append("Loại giao dịch: ${tx.transactionType.name}\n")
+            append("Hình thức: ${FormatAndSecurityUtils.transactionTypeLabel(tx.transactionType)}\n")
             if (srcAcc != null) {
-                append("Tài khoản nguồn: ${srcAcc.accountType.name} (${srcAcc.accountNumber})\n")
+                append("Tài khoản nguồn: ${FormatAndSecurityUtils.accountTypeLabel(srcAcc.accountType)} (${srcAcc.accountNumber})\n")
             }
             if (!tx.targetAccountNumber.isNullOrBlank()) {
-                val bankLabel = tx.targetBankCode?.let { ExternalBankDirectory.getBankName(it) } ?: "Nội bộ BankingApp"
+                val bankLabel = tx.targetBankCode?.let { ExternalBankDirectory.getBankName(it) } ?: "Nội bộ BakaBank"
                 append("Tài khoản đích: ${tx.targetAccountNumber} — $bankLabel\n")
             }
             if (!tx.receiverName.isNullOrBlank()) {

@@ -1,35 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bank_bg"
     android:orientation="vertical">
 
-    <!-- Header -->
+    <!-- Clean Royal Blue Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bank_teal"
+        android:background="@drawable/bg_header_clean_blue"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="14dp">
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="14dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBack"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="← Quay lại"
-            android:textColor="@color/white" />
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            app:icon="@drawable/ic_arrow_back"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="22dp"
+            app:iconTint="@color/bank_header_text" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:text="Bản đồ Chi nhánh &amp; Chỉ đường"
-            android:textColor="@color/white"
-            android:textSize="17sp"
+            android:text="Chi nhánh &amp; ATM"
+            android:textColor="@color/bank_header_text"
+            android:textSize="18sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -37,36 +47,36 @@
     <org.osmdroid.views.MapView
         android:id="@+id/osmMapView"
         android:layout_width="match_parent"
-        android:layout_height="260dp" />
+        android:layout_height="290dp" />
 
     <!-- Controls Row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white"
+        android:background="@color/bank_filter_bar_bg"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp">
+        android:paddingTop="10dp"
+        android:paddingBottom="8dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnMyLocation"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/Widget.BakaBank.Button.Glass"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="44dp"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:text="Vị trí của tôi (GPS)"
+            android:text="Vị trí của tôi"
             android:textSize="12sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnNearestWalkRoute"
+            style="@style/Widget.BakaBank.Button.Primary"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="44dp"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:backgroundTint="@color/bank_teal"
-            android:text="Đi bộ gần nhất"
-            android:textColor="@color/white"
+            android:text="Chỉ đường gần nhất"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -74,10 +84,10 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white"
+        android:background="@color/bank_filter_bar_bg"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp"
-        android:paddingBottom="8dp">
+        android:paddingBottom="10dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnFilterBranchAll"
@@ -86,8 +96,11 @@
             android:layout_height="38dp"
             android:layout_marginEnd="4dp"
             android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:text="Tất cả"
-            android:textSize="11sp" />
+            android:textSize="11sp"
+            app:cornerRadius="20dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnFilterBranchOnly"
@@ -96,8 +109,11 @@
             android:layout_height="38dp"
             android:layout_marginHorizontal="4dp"
             android:layout_weight="1"
-            android:text="Chi nhánh / PGD"
-            android:textSize="11sp" />
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Chi nhánh"
+            android:textSize="11sp"
+            app:cornerRadius="20dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnFilterAtmOnly"
@@ -106,14 +122,18 @@
             android:layout_height="38dp"
             android:layout_marginStart="4dp"
             android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:text="Trạm ATM"
-            android:textSize="11sp" />
+            android:textSize="11sp"
+            app:cornerRadius="20dp" />
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -126,8 +146,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_badge_info"
-                android:padding="8dp"
-                android:text="Vị trí: Đang khởi tạo..."
+                android:padding="10dp"
+                android:text="Đang xác định vị trí..."
                 android:textColor="@color/status_info_text"
                 android:textSize="12sp" />
 
@@ -139,7 +159,7 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_card_rounded"
                 android:orientation="vertical"
-                android:padding="12dp"
+                android:padding="14dp"
                 android:visibility="gone">
 
                 <TextView
@@ -147,7 +167,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Tuyến đường đi bộ ngắn nhất"
-                    android:textColor="@color/bank_teal"
+                    android:textColor="@color/bank_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -164,11 +184,11 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:layout_marginBottom="8dp"
-                android:text="DANH SÁCH CHI NHÁNH &amp; ATM GẦN ĐÂY"
-                android:textColor="@color/bank_text_secondary"
-                android:textSize="12sp"
+                android:text="Điểm giao dịch gần bạn"
+                android:textColor="@color/bank_text_primary"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <LinearLayout

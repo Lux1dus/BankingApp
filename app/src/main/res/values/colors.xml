@@ -3,26 +3,74 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Banking App Brand & Surface Colors -->
-    <color name="bank_primary">#1A237E</color>
-    <color name="bank_primary_dark">#0D1454</color>
-    <color name="bank_accent">#6A1B9A</color>
-    <color name="bank_teal">#00695C</color>
-    <color name="bank_bg">#F4F6FA</color>
-    <color name="bank_card_bg">#FFFFFF</color>
-    <color name="bank_text_primary">#1C2434</color>
-    <color name="bank_text_secondary">#5A677D</color>
-    <color name="bank_divider">#E2E8F0</color>
+    <!-- BakaBank Light Mode: Vintage Cream, Frosted Glass & Warm Honey Gold -->
+    <color name="bank_primary">#C8820A</color>
+    <color name="bank_primary_dark">#8F5900</color>
+    <color name="bank_primary_light">#FDEFC8</color>
+    <color name="bank_gold_bright">#F4BC3A</color>
+    <color name="bank_gold_end">#D48806</color>
+    <color name="bank_accent">#B86B14</color>
+    <color name="bank_teal">#1E7E6B</color>
+
+    <color name="bank_bg">#F7F1E3</color>
+    <color name="bank_surface">#FFFBF2</color>
+    <color name="bank_surface_glass">#E0FFFBF2</color>
+    <color name="bank_surface_glass_strong">#F2FFFBF0</color>
+    <color name="bank_glass_stroke">#E6D3AA</color>
+    <color name="bank_card_bg">#FFFDF8</color>
+    <color name="bank_input_bg">#FBF6EA</color>
+    <color name="bank_filter_bar_bg">#FBF5E8</color>
+
+    <color name="bank_text_primary">#23190C</color>
+    <color name="bank_text_secondary">#6F5D46</color>
+    <color name="bank_text_on_gold">#231605</color>
+    <color name="bank_divider">#E8DEC8</color>
+
+    <!-- Header & Navigation Surfaces -->
+    <color name="bank_sky_top">#F7DF9C</color>
+    <color name="bank_sky_mid">#FBF0CF</color>
+    <color name="bank_sky_end">#F7F1E3</color>
+    <color name="bank_header_start">#C8820A</color>
+    <color name="bank_header_end">#E8A825</color>
+    <color name="bank_header_text">#FFFDF7</color>
+    <color name="bank_officer_dark">#241C12</color>
+    <color name="bank_officer_mid">#3C2E1D</color>
+    <color name="bank_nav_start">#281F13</color>
+    <color name="bank_nav_mid">#3A2C1B</color>
+    <color name="bank_nav_end">#231A10</color>
+    <color name="bank_nav_stroke">#66F4BC3A</color>
+
+    <!-- Login Glassmorphism Tokens -->
+    <color name="bank_login_top">#F6DE9B</color>
+    <color name="bank_login_mid">#FAF0D4</color>
+    <color name="bank_login_end">#F4E7C3</color>
+    <color name="bank_login_card_fill">#CCFFFDF6</color>
+    <color name="bank_login_card_stroke">#E8D2A0</color>
+    <color name="bank_login_text">#23190C</color>
+    <color name="bank_login_subtext">#6F5D46</color>
+    <color name="bank_navy_dark">#17120C</color>
+    <color name="bank_navy_mid">#292015</color>
+    <color name="bank_ice_cta">#F4BC3A</color>
+    <color name="bank_ice_cta_text">#231605</color>
+    <color name="bank_badge_pink">#C44536</color>
+
+    <!-- Retro Pastel Squircle Tile Surfaces -->
+    <color name="tile_gold_bg">#FBF0CF</color>
+    <color name="tile_teal_bg">#E4F4EE</color>
+    <color name="tile_amber_bg">#FCEBD2</color>
+    <color name="tile_violet_bg">#F2EAF7</color>
+    <color name="tile_rose_bg">#FAE8E6</color>
+    <color name="tile_cyan_bg">#E5F2F6</color>
 
     <!-- Status Colors -->
-    <color name="status_success_bg">#E8F5E9</color>
-    <color name="status_success_text">#1B5E20</color>
-    <color name="status_warning_bg">#FFF8E1</color>
-    <color name="status_warning_text">#E65100</color>
-    <color name="status_error_bg">#FFEBEE</color>
-    <color name="status_error_text">#B71C1C</color>
-    <color name="status_purple_bg">#F3E5F5</color>
-    <color name="status_purple_text">#6A1B9A</color>
-    <color name="status_info_bg">#E3F2FD</color>
-    <color name="status_info_text">#0D47A1</color>
+    <color name="status_success_bg">#E5F5ED</color>
+    <color name="status_success_text">#156A4E</color>
+    <color name="status_warning_bg">#FDF1D6</color>
+    <color name="status_warning_text">#A65E00</color>
+    <color name="status_error_bg">#FCE8E6</color>
+    <color name="status_error_text">#B52A2A</color>
+    <color name="status_purple_bg">#F2EAF9</color>
+    <color name="status_purple_text">#6D3DA8</color>
+    <color name="status_info_bg">#FBF0CF</color>
+    <color name="status_info_text">#9A6100</color>
 </resources>

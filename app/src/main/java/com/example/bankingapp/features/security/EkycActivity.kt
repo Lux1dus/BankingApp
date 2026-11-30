@@ -44,6 +44,8 @@ class EkycActivity : AppCompatActivity() {
 
     private val captureDocLauncher = registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap: Bitmap? ->
         if (bitmap != null) {
+            ivDocPhoto.setPadding(0, 0, 0, 0)
+            ivDocPhoto.scaleType = ImageView.ScaleType.CENTER_CROP
             ivDocPhoto.setImageBitmap(bitmap)
             docPhotoUrl = "camera://cccd_capture_${System.currentTimeMillis()}.jpg"
             tvDocPhotoStatus.text = "Đã chụp ảnh CCCD ($docPhotoUrl)"
@@ -52,6 +54,8 @@ class EkycActivity : AppCompatActivity() {
 
     private val pickDocLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
+            ivDocPhoto.setPadding(0, 0, 0, 0)
+            ivDocPhoto.scaleType = ImageView.ScaleType.CENTER_CROP
             ivDocPhoto.setImageURI(uri)
             docPhotoUrl = uri.toString()
             tvDocPhotoStatus.text = "Đã chọn ảnh CCCD từ thư viện"
@@ -60,6 +64,8 @@ class EkycActivity : AppCompatActivity() {
 
     private val captureFaceLauncher = registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap: Bitmap? ->
         if (bitmap != null) {
+            ivFacePhoto.setPadding(0, 0, 0, 0)
+            ivFacePhoto.scaleType = ImageView.ScaleType.CENTER_CROP
             ivFacePhoto.setImageBitmap(bitmap)
             facePhotoUrl = "camera://face_capture_${System.currentTimeMillis()}.jpg"
             tvFacePhotoStatus.text = "Đã chụp ảnh khuôn mặt ($facePhotoUrl)"
@@ -68,6 +74,8 @@ class EkycActivity : AppCompatActivity() {
 
     private val pickFaceLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
+            ivFacePhoto.setPadding(0, 0, 0, 0)
+            ivFacePhoto.scaleType = ImageView.ScaleType.CENTER_CROP
             ivFacePhoto.setImageURI(uri)
             facePhotoUrl = uri.toString()
             tvFacePhotoStatus.text = "Đã chọn ảnh khuôn mặt từ thư viện"
@@ -114,27 +122,35 @@ class EkycActivity : AppCompatActivity() {
         etAddress.setText(latest?.address ?: "")
 
         btnCaptureDoc.setOnClickListener {
-            captureDocLauncher.launch(null)
+            try {
+                captureDocLauncher.launch(null)
+            } catch (_: Exception) {
+                Toast.makeText(this, "Thiết bị chưa sẵn sàng camera", Toast.LENGTH_SHORT).show()
+            }
         }
         btnPickDoc.setOnClickListener {
             pickDocLauncher.launch("image/*")
         }
         btnSampleDoc.setOnClickListener {
             docPhotoUrl = "demo://cccd_sample_front.jpg"
-            ivDocPhoto.setImageResource(android.R.drawable.ic_menu_report_image)
-            tvDocPhotoStatus.text = "Đã gắn ảnh mẫu CCCD ($docPhotoUrl)"
+            ivDocPhoto.setImageResource(R.drawable.ic_id_card)
+            tvDocPhotoStatus.text = "Đã gắn ảnh mẫu CCCD"
         }
 
         btnCaptureFace.setOnClickListener {
-            captureFaceLauncher.launch(null)
+            try {
+                captureFaceLauncher.launch(null)
+            } catch (_: Exception) {
+                Toast.makeText(this, "Thiết bị chưa sẵn sàng camera", Toast.LENGTH_SHORT).show()
+            }
         }
         btnPickFace.setOnClickListener {
             pickFaceLauncher.launch("image/*")
         }
         btnSampleFace.setOnClickListener {
             facePhotoUrl = "demo://selfie_sample_face.jpg"
-            ivFacePhoto.setImageResource(android.R.drawable.ic_menu_myplaces)
-            tvFacePhotoStatus.text = "Đã gắn ảnh mẫu khuôn mặt ($facePhotoUrl)"
+            ivFacePhoto.setImageResource(R.drawable.ic_camera)
+            tvFacePhotoStatus.text = "Đã gắn ảnh mẫu khuôn mặt"
         }
 
         btnSubmitEkyc.setOnClickListener {
@@ -185,7 +201,7 @@ class EkycActivity : AppCompatActivity() {
 
             Toast.makeText(
                 this,
-                "Đã gửi hồ sơ ${record.ekycId} (Trạng thái: PENDING). Vào mục Bank Officer để duyệt!",
+                "Đã gửi hồ sơ ${record.ekycId} — chờ chuyên viên kiểm duyệt",
                 Toast.LENGTH_LONG
             ).show()
             refreshEkycStatus()
@@ -219,7 +235,7 @@ class EkycActivity : AppCompatActivity() {
             tvCurrentEkycStatus.setTextColor(ContextCompat.getColor(this, R.color.status_info_text))
             tvEkycDetailNote.text = "Hãy điền thông tin và chọn ảnh định danh bên dưới."
             setFormEnabled(true)
-            btnSubmitEkyc.text = "Gửi hồ sơ eKYC (Trạng thái: Pending)"
+            btnSubmitEkyc.text = "Gửi hồ sơ định danh"
             return
         }
 
@@ -232,28 +248,32 @@ class EkycActivity : AppCompatActivity() {
             tvFacePhotoStatus.text = "Ảnh hiện tại: ${latest.facePhotoUrl}"
         }
 
-        tvCurrentEkycStatus.text = latest.status.name
+        tvCurrentEkycStatus.text = when (latest.status) {
+            EkycStatus.APPROVED -> "Đã định danh"
+            EkycStatus.PENDING -> "Đang chờ duyệt"
+            EkycStatus.REJECTED -> "Cần bổ sung"
+        }
         when (latest.status) {
             EkycStatus.PENDING -> {
                 tvCurrentEkycStatus.setBackgroundResource(R.drawable.bg_badge_warning)
                 tvCurrentEkycStatus.setTextColor(ContextCompat.getColor(this, R.color.status_warning_text))
-                tvEkycDetailNote.text = "Mã hồ sơ: ${latest.ekycId} (Lần gửi #$attempts) • Đang chờ duyệt (${FormatAndSecurityUtils.formatTimestamp(latest.updatedAt)}). Bạn chỉ có thể gửi lại nếu hồ sơ bị từ chối."
+                tvEkycDetailNote.text = "Mã hồ sơ: ${latest.ekycId} (Lần gửi #$attempts) • Đang chờ duyệt (${FormatAndSecurityUtils.formatTimestamp(latest.updatedAt)})."
                 setFormEnabled(false)
-                btnSubmitEkyc.text = "Đang chờ Bank Officer duyệt (Không thể tạo thêm)"
+                btnSubmitEkyc.text = "Đang chờ chuyên viên duyệt"
             }
             EkycStatus.APPROVED -> {
                 tvCurrentEkycStatus.setBackgroundResource(R.drawable.bg_badge_success)
                 tvCurrentEkycStatus.setTextColor(ContextCompat.getColor(this, R.color.status_success_text))
-                tvEkycDetailNote.text = "Mã hồ sơ: ${latest.ekycId} • Đã được duyệt bởi ${latest.reviewedBy ?: "Officer"}. Không cần tạo thêm yêu cầu."
+                tvEkycDetailNote.text = "Mã hồ sơ: ${latest.ekycId} • Đã được phê duyệt."
                 setFormEnabled(false)
-                btnSubmitEkyc.text = "Đã định danh eKYC thành công"
+                btnSubmitEkyc.text = "Đã hoàn tất định danh"
             }
             EkycStatus.REJECTED -> {
                 tvCurrentEkycStatus.setBackgroundResource(R.drawable.bg_badge_error)
                 tvCurrentEkycStatus.setTextColor(ContextCompat.getColor(this, R.color.status_error_text))
-                tvEkycDetailNote.text = "Mã hồ sơ: ${latest.ekycId} • Bị từ chối bởi ${latest.reviewedBy ?: "Officer"}. Lý do: ${latest.rejectionReason}. Vui lòng cập nhật và gửi lại!"
+                tvEkycDetailNote.text = "Mã hồ sơ: ${latest.ekycId} • Lý do: ${latest.rejectionReason}. Vui lòng cập nhật và gửi lại."
                 setFormEnabled(true)
-                btnSubmitEkyc.text = "Gửi lại hồ sơ eKYC (Lần #${attempts + 1})"
+                btnSubmitEkyc.text = "Gửi lại hồ sơ định danh (Lần #${attempts + 1})"
             }
         }
     }

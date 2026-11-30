@@ -1,42 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bank_bg"
     android:orientation="vertical">
 
-    <!-- Header -->
+    <!-- Clean Royal Blue Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bank_primary"
+        android:background="@drawable/bg_header_clean_blue"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="14dp">
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="14dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBack"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="← Quay lại"
-            android:textColor="@color/white" />
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            app:icon="@drawable/ic_arrow_back"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="22dp"
+            app:iconTint="@color/bank_header_text" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:text="Nạp tiền &amp; Rút tiền (Demo)"
-            android:textColor="@color/white"
-            android:textSize="17sp"
+            android:text="Nạp &amp; Rút tiền"
+            android:textColor="@color/bank_header_text"
+            android:textSize="18sp"
             android:textStyle="bold" />
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -53,21 +64,23 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnModeDeposit"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="44dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:text="Nạp tiền (Deposit)"
-                    android:textSize="13sp" />
+                    android:text="Nạp tiền"
+                    android:textSize="13sp"
+                    app:cornerRadius="22dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnModeWithdraw"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="44dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:text="Rút tiền (Withdraw)"
-                    android:textSize="13sp" />
+                    android:text="Rút tiền"
+                    android:textSize="13sp"
+                    app:cornerRadius="22dp" />
             </LinearLayout>
 
             <!-- Account Selection Card -->
@@ -83,7 +96,7 @@
                     android:id="@+id/tvAccountLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Chọn tài khoản nhận tiền nạp"
+                    android:text="Tài khoản nhận tiền"
                     android:textColor="@color/bank_text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -97,7 +110,7 @@
                     android:padding="8dp" />
             </LinearLayout>
 
-            <!-- Sandbox Payment Gateway Card (Deposit only) -->
+            <!-- Payment Source Gateway Card (Deposit only) -->
             <LinearLayout
                 android:id="@+id/cardSandboxGateway"
                 android:layout_width="match_parent"
@@ -110,7 +123,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Cổng thanh toán Sandbox / Test Mode"
+                    android:text="Nguồn tiền liên kết"
                     android:textColor="@color/bank_text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -122,16 +135,6 @@
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_input_box"
                     android:padding="8dp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_badge_info"
-                    android:padding="8dp"
-                    android:text="Chế độ Sandbox Test — Chỉ dùng mã phiên mô phỏng, không lưu/hardcode API Key hay Secret vào mã nguồn Android."
-                    android:textColor="@color/status_info_text"
-                    android:textSize="11sp" />
             </LinearLayout>
 
             <!-- Amount & Quick-fill Card -->
@@ -157,18 +160,18 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_input_box"
-                    android:hint="Nhập số tiền (ví dụ: 500000)"
+                    android:hint="Nhập số tiền"
                     android:inputType="numberSigned"
                     android:padding="12dp"
                     android:textColor="@color/bank_primary"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Điền nhanh kịch bản kiểm thử:"
+                    android:text="Chọn nhanh số tiền"
                     android:textColor="@color/bank_text_secondary"
                     android:textSize="12sp" />
 
@@ -185,8 +188,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:text="500,000\n(Thường)"
-                        android:textSize="11sp" />
+                        android:text="500,000"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnQuickHigh"
@@ -195,14 +199,15 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
-                        android:text="15,000,000\n(Cao - Biometric)"
-                        android:textSize="11sp" />
+                        android:text="15,000,000"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="6dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
@@ -212,8 +217,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:text="200,000,000\n(Thiếu số dư)"
-                        android:textSize="11sp" />
+                        android:text="200,000,000"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnQuickZero"
@@ -222,14 +228,15 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
-                        android:text="0 VNĐ\n(Lỗi &lt;= 0)"
-                        android:textSize="11sp" />
+                        android:text="0 VNĐ"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:text="Nội dung giao dịch"
                     android:textColor="@color/bank_text_secondary"
                     android:textSize="12sp" />
@@ -240,14 +247,13 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_input_box"
-                    android:hint="Nhập mô tả giao dịch"
-                    android:padding="10dp"
-                    android:text="Nạp tiền Sandbox Demo"
+                    android:hint="Nhập mô tả"
+                    android:padding="12dp"
+                    android:text="Nạp tiền vào tài khoản"
                     android:textColor="@color/bank_text_primary"
                     android:textSize="14sp" />
             </LinearLayout>
 
-            <!-- Validation Error Banner -->
             <TextView
                 android:id="@+id/tvValidationError"
                 android:layout_width="match_parent"
@@ -262,14 +268,13 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnContinue"
+                style="@style/Widget.BakaBank.Button.Primary"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="52dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="16dp"
-                android:paddingVertical="12dp"
-                android:text="Kiểm tra &amp; Tiếp tục Xác thực"
-                android:textColor="@color/white"
-                android:textStyle="bold" />
+                android:text="Tiếp tục"
+                android:textSize="15sp" />
 
         </LinearLayout>
     </ScrollView>

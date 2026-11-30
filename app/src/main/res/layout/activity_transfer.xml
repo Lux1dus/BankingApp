@@ -1,42 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bank_bg"
     android:orientation="vertical">
 
-    <!-- Header -->
+    <!-- Clean Royal Blue Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bank_primary"
+        android:background="@drawable/bg_header_clean_blue"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="14dp">
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="14dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBack"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="← Quay lại"
-            android:textColor="@color/white" />
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            app:icon="@drawable/ic_arrow_back"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="22dp"
+            app:iconTint="@color/bank_header_text" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:text="Chuyển tiền (Internal / External)"
-            android:textColor="@color/white"
-            android:textSize="17sp"
+            android:text="Chuyển tiền"
+            android:textColor="@color/bank_header_text"
+            android:textSize="18sp"
             android:textStyle="bold" />
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -44,7 +55,7 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Mode Toggle -->
+            <!-- Mode Toggle Pills -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -53,21 +64,23 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnModeInternal"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="44dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:text="Cùng ngân hàng"
-                    android:textSize="13sp" />
+                    android:textSize="13sp"
+                    app:cornerRadius="22dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnModeExternal"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="44dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:text="Liên ngân hàng"
-                    android:textSize="13sp" />
+                    android:textSize="13sp"
+                    app:cornerRadius="22dp" />
             </LinearLayout>
 
             <!-- Source Account -->
@@ -82,7 +95,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tài khoản nguồn"
+                    android:text="Từ tài khoản"
                     android:textColor="@color/bank_text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -109,7 +122,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Thông tin người nhận (Cùng ngân hàng)"
+                    android:text="Người nhận trong hệ thống"
                     android:textColor="@color/bank_text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -120,7 +133,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_input_box"
-                    android:hint="Nhập số tài khoản nhận (ví dụ: 1001000999888)"
+                    android:hint="Nhập số tài khoản nhận"
                     android:inputType="number"
                     android:padding="12dp"
                     android:text="1001000999888"
@@ -131,10 +144,10 @@
                     android:id="@+id/tvInternalReceiverLookup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="8dp"
                     android:background="@drawable/bg_badge_info"
-                    android:padding="8dp"
-                    android:text="Người nhận: Trần Thị Bình [ACTIVE]"
+                    android:padding="10dp"
+                    android:text="Người nhận: Trần Thị Bình"
                     android:textColor="@color/status_info_text"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -142,15 +155,15 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Chọn nhanh STK kiểm thử:"
+                    android:layout_marginTop="10dp"
+                    android:text="Gợi ý người nhận"
                     android:textColor="@color/bank_text_secondary"
                     android:textSize="11sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="6dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
@@ -158,30 +171,33 @@
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="3dp"
+                        android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:text="Hợp lệ\n(999888)"
-                        android:textSize="10sp" />
+                        android:text="Trần Thị Bình"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSampleInternalFrozen"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="3dp"
+                        android:layout_marginHorizontal="4dp"
                         android:layout_weight="1"
-                        android:text="TK Khóa\n(444555)"
-                        android:textSize="10sp" />
+                        android:text="TK tạm khóa"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSampleInternalInvalid"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="3dp"
+                        android:layout_marginStart="4dp"
                         android:layout_weight="1"
-                        android:text="Không tồn tại\n(999999)"
-                        android:textSize="10sp" />
+                        android:text="TK chưa mở"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -199,7 +215,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Chuyển tiền Liên ngân hàng (Mô phỏng Napas)"
+                    android:text="Người nhận liên ngân hàng"
                     android:textColor="@color/bank_text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -223,8 +239,8 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Số tài khoản ngân hàng ngoài"
+                    android:layout_marginTop="10dp"
+                    android:text="Số tài khoản nhận"
                     android:textColor="@color/bank_text_secondary"
                     android:textSize="12sp" />
 
@@ -234,9 +250,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_input_box"
-                    android:hint="Nhập STK ngân hàng ngoài (6–18 số)"
+                    android:hint="Nhập số tài khoản"
                     android:inputType="number"
-                    android:padding="10dp"
+                    android:padding="12dp"
                     android:text="0071001234567"
                     android:textColor="@color/bank_text_primary"
                     android:textSize="14sp" />
@@ -244,8 +260,8 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Tên người nhận (Mô phỏng)"
+                    android:layout_marginTop="10dp"
+                    android:text="Tên chủ tài khoản nhận"
                     android:textColor="@color/bank_text_secondary"
                     android:textSize="12sp" />
 
@@ -255,8 +271,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_input_box"
-                    android:hint="Tên chủ tài khoản nhận"
-                    android:padding="10dp"
+                    android:hint="Họ tên người nhận"
+                    android:padding="12dp"
                     android:text="PHAM MINH TUAN"
                     android:textColor="@color/bank_text_primary"
                     android:textSize="14sp" />
@@ -264,7 +280,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
@@ -274,8 +290,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:text="Mẫu VCB\n(PHAM MINH TUAN)"
-                        android:textSize="10sp" />
+                        android:text="VCB • Phạm Minh Tuấn"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSampleMb"
@@ -284,8 +301,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
-                        android:text="Mẫu MB\n(HOANG THI MAI)"
-                        android:textSize="10sp" />
+                        android:text="MB • Hoàng Thị Mai"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -312,26 +330,26 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_input_box"
-                    android:hint="Nhập số tiền chuyển"
+                    android:hint="Nhập số tiền"
                     android:inputType="numberSigned"
                     android:padding="12dp"
                     android:text="1000000"
                     android:textColor="@color/bank_primary"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Điền nhanh kịch bản số tiền:"
+                    android:layout_marginTop="10dp"
+                    android:text="Chọn nhanh hạn mức"
                     android:textColor="@color/bank_text_secondary"
                     android:textSize="11sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="6dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
@@ -339,26 +357,28 @@
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="3dp"
+                        android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:text="1,000,000\n(Thường)"
-                        android:textSize="10sp" />
+                        android:text="1,000,000"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnAmountHigh"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="3dp"
+                        android:layout_marginStart="4dp"
                         android:layout_weight="1"
-                        android:text="15,000,000\n(Cao - Biometric)"
-                        android:textSize="10sp" />
+                        android:text="15,000,000"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="6dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
@@ -366,26 +386,28 @@
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="3dp"
+                        android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:text="80,000,000\n(Thiếu số dư)"
-                        android:textSize="10sp" />
+                        android:text="80,000,000"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnAmountNegative"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="3dp"
+                        android:layout_marginStart="4dp"
                         android:layout_weight="1"
-                        android:text="-50,000\n(Số tiền âm)"
-                        android:textSize="10sp" />
+                        android:text="-50,000"
+                        android:textSize="11sp"
+                        app:cornerRadius="10dp" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:text="Nội dung chuyển khoản"
                     android:textColor="@color/bank_text_secondary"
                     android:textSize="12sp" />
@@ -397,13 +419,12 @@
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_input_box"
                     android:hint="Nhập lời nhắn"
-                    android:padding="10dp"
-                    android:text="Chuyển tiền Demo Member 2"
+                    android:padding="12dp"
+                    android:text="Chuyển tiền"
                     android:textColor="@color/bank_text_primary"
                     android:textSize="14sp" />
             </LinearLayout>
 
-            <!-- Validation Error Banner -->
             <TextView
                 android:id="@+id/tvValidationError"
                 android:layout_width="match_parent"
@@ -418,16 +439,14 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnContinue"
+                style="@style/Widget.BakaBank.Button.Primary"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="52dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="16dp"
-                android:paddingVertical="12dp"
-                android:text="Kiểm tra &amp; Sang bước Xác thực"
-                android:textColor="@color/white"
-                android:textStyle="bold" />
+                android:text="Tiếp tục"
+                android:textSize="15sp" />
 
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
-

@@ -54,21 +54,21 @@ class OfficerCustomerManagementActivity : AppCompatActivity() {
 
         btnFilterAll.setOnClickListener {
             currentFilter = null
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_accent)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_officer_dark)
             renderCustomers()
         }
         btnFilterActive.setOnClickListener {
             currentFilter = UserStatus.ACTIVE
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterActive, filterButtons, R.color.bank_accent)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterActive, filterButtons, R.color.bank_officer_dark)
             renderCustomers()
         }
         btnFilterLocked.setOnClickListener {
             currentFilter = UserStatus.LOCKED
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterLocked, filterButtons, R.color.bank_accent)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterLocked, filterButtons, R.color.bank_officer_dark)
             renderCustomers()
         }
 
-        UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_accent)
+        UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_officer_dark)
         renderCustomers()
     }
 
@@ -125,7 +125,7 @@ class OfficerCustomerManagementActivity : AppCompatActivity() {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             val statusTv = TextView(this).apply {
-                text = customer.status.name
+                text = if (customer.status == UserStatus.ACTIVE) "Hoạt động" else "Tạm khóa"
                 textSize = 11f
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 setPadding((8 * dp).toInt(), (4 * dp).toInt(), (8 * dp).toInt(), (4 * dp).toInt())
@@ -144,15 +144,14 @@ class OfficerCustomerManagementActivity : AppCompatActivity() {
             val accounts = DemoSessionProvider.accountService.getAccountsByUserId(customer.userId)
             val ekyc = DemoSessionProvider.securityService.getLatestEkycForUser(customer.userId)
             val infoText = buildString {
-                append("User ID: ${customer.userId}\n")
-                append("Email: ${customer.email} | SĐT: ${customer.phoneNumber}\n")
-                append("Trạng thái eKYC: ${ekyc?.status?.name ?: "CHƯA NỘP"}\n")
-                append("Tài khoản sở hữu (${accounts.size}):")
+                append("Email: ${customer.email} • SĐT: ${customer.phoneNumber}\n")
+                append("Định danh: ${ekyc?.status?.name ?: "Chưa nộp"}\n")
+                append("Tài khoản (${accounts.size}):")
                 if (accounts.isEmpty()) {
-                    append("\n  (Chưa có tài khoản nào)")
+                    append(" Chưa có tài khoản")
                 } else {
                     accounts.forEach { acc ->
-                        append("\n  • ${acc.accountType.name} (${acc.accountNumber}): ${FormatAndSecurityUtils.formatVnd(acc.balance)} [${acc.status.name}]")
+                        append("\n  • ${FormatAndSecurityUtils.accountTypeLabel(acc.accountType)} ${acc.accountNumber}: ${FormatAndSecurityUtils.formatVnd(acc.balance)} • ${FormatAndSecurityUtils.accountStatusLabel(acc.status)}")
                     }
                 }
             }
@@ -217,13 +216,13 @@ class OfficerCustomerManagementActivity : AppCompatActivity() {
             setText("123456")
         }
         val etFullName = EditText(this).apply { hint = "Họ và tên đầy đủ" }
-        val etEmail = EditText(this).apply { hint = "Email (vd: khachhang@demo.vn)" }
+        val etEmail = EditText(this).apply { hint = "Email liên hệ" }
         val etPhone = EditText(this).apply {
             hint = "Số điện thoại (9-11 số)"
             inputType = android.text.InputType.TYPE_CLASS_PHONE
         }
         val etInitialBalance = EditText(this).apply {
-            hint = "Số dư Checking khởi tạo (VNĐ)"
+            hint = "Số dư thanh toán khởi tạo (VNĐ)"
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             setText("10000000")
         }
@@ -292,7 +291,7 @@ class OfficerCustomerManagementActivity : AppCompatActivity() {
             setText(customer.phoneNumber)
         }
         val switchActive = Switch(this).apply {
-            text = "Trạng thái tài khoản đang HOẠT ĐỘNG (ACTIVE)"
+            text = "Trạng thái tài khoản đang hoạt động"
             isChecked = customer.status == UserStatus.ACTIVE
             setPadding(0, 16, 0, 8)
         }
@@ -418,8 +417,8 @@ class OfficerCustomerManagementActivity : AppCompatActivity() {
 
     private fun showToggleAccountStatusDialog(customer: User, accounts: List<BankAccount>) {
         val labels = accounts.map { acc ->
-            val nextAction = if (acc.status == AccountStatus.ACTIVE) "→ Khóa (FROZEN)" else "→ Mở khóa (ACTIVE)"
-            "${acc.accountType.name} (${acc.accountNumber}) [${acc.status.name}] $nextAction"
+            val nextAction = if (acc.status == AccountStatus.ACTIVE) "Tạm khóa" else "Mở lại"
+            "${FormatAndSecurityUtils.accountTypeLabel(acc.accountType)} (${acc.accountNumber}) • Đang ${FormatAndSecurityUtils.accountStatusLabel(acc.status).lowercase()} → $nextAction"
         }.toTypedArray()
         var selectedIdx = 0
 

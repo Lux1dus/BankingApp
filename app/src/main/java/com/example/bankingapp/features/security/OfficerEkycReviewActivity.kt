@@ -45,26 +45,26 @@ class OfficerEkycReviewActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnBack).setOnClickListener { finish() }
         btnFilterAll.setOnClickListener {
             currentFilter = null
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_accent)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_officer_dark)
             renderList()
         }
         btnFilterPending.setOnClickListener {
             currentFilter = EkycStatus.PENDING
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterPending, filterButtons, R.color.bank_accent)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterPending, filterButtons, R.color.bank_officer_dark)
             renderList()
         }
         btnFilterApproved.setOnClickListener {
             currentFilter = EkycStatus.APPROVED
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterApproved, filterButtons, R.color.bank_accent)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterApproved, filterButtons, R.color.bank_officer_dark)
             renderList()
         }
         btnFilterRejected.setOnClickListener {
             currentFilter = EkycStatus.REJECTED
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterRejected, filterButtons, R.color.bank_accent)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterRejected, filterButtons, R.color.bank_officer_dark)
             renderList()
         }
 
-        UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_accent)
+        UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, filterButtons, R.color.bank_officer_dark)
         renderList()
     }
 
@@ -171,7 +171,7 @@ class OfficerEkycReviewActivity : AppCompatActivity() {
                     orientation = LinearLayout.HORIZONTAL
                 }
                 val btnApprove = MaterialButton(this).apply {
-                    text = "Duyệt (Approve)"
+                    text = "Phê duyệt"
                     textSize = 12f
                     setBackgroundColor(ContextCompat.getColor(this@OfficerEkycReviewActivity, R.color.status_success_text))
                     setTextColor(ContextCompat.getColor(this@OfficerEkycReviewActivity, R.color.white))
@@ -190,7 +190,7 @@ class OfficerEkycReviewActivity : AppCompatActivity() {
                     }
                 }
                 val btnReject = MaterialButton(this).apply {
-                    text = "Từ chối (Reject)"
+                    text = "Từ chối"
                     textSize = 12f
                     setBackgroundColor(ContextCompat.getColor(this@OfficerEkycReviewActivity, R.color.status_error_text))
                     setTextColor(ContextCompat.getColor(this@OfficerEkycReviewActivity, R.color.white))
@@ -207,9 +207,9 @@ class OfficerEkycReviewActivity : AppCompatActivity() {
             } else {
                 val lockedTv = TextView(this).apply {
                     text = if (item.status == EkycStatus.APPROVED) {
-                        "✓ Đã phê duyệt định danh cho ${item.userId} — Quyết định đã được chốt"
+                        "Đã phê duyệt định danh cho ${item.fullName.ifBlank { item.userId }}"
                     } else {
-                        "✕ Đã từ chối — Chờ khách hàng (${item.userId}) cập nhật và gửi lại hồ sơ mới để duyệt lại"
+                        "Đã từ chối — Chờ khách hàng cập nhật lại hồ sơ"
                     }
                     textSize = 12f
                     setTypeface(null, android.graphics.Typeface.BOLD)

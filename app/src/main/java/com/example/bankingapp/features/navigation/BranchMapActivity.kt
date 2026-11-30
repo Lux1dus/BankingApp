@@ -100,20 +100,20 @@ class BranchMapActivity : AppCompatActivity() {
 
         btnFilterAll.setOnClickListener {
             currentBranchFilter = null
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, branchFilterButtons, R.color.bank_teal)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, branchFilterButtons, R.color.bank_primary)
             renderMapAndBranches()
         }
         btnFilterBranch.setOnClickListener {
             currentBranchFilter = BranchType.BRANCH
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterBranch, branchFilterButtons, R.color.bank_teal)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterBranch, branchFilterButtons, R.color.bank_primary)
             renderMapAndBranches()
         }
         btnFilterAtm.setOnClickListener {
             currentBranchFilter = BranchType.ATM
-            UiFilterHelper.highlightSelectedFilter(this, btnFilterAtm, branchFilterButtons, R.color.bank_teal)
+            UiFilterHelper.highlightSelectedFilter(this, btnFilterAtm, branchFilterButtons, R.color.bank_primary)
             renderMapAndBranches()
         }
-        UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, branchFilterButtons, R.color.bank_teal)
+        UiFilterHelper.highlightSelectedFilter(this, btnFilterAll, branchFilterButtons, R.color.bank_primary)
 
         requestOrRefreshLocation()
     }
@@ -322,7 +322,7 @@ class BranchMapActivity : AppCompatActivity() {
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
                         tvRouteTitle.text =
-                            "Đi bộ đến: ${dest.name} (${osrmRoute.distanceMeters}m • ~${osrmRoute.estimatedMinutes} phút • OSRM đường phố)"
+                            "Đi bộ đến: ${dest.name} (${osrmRoute.distanceMeters}m • ~${osrmRoute.estimatedMinutes} phút)"
                         tvRouteDetails.text = osrmRoute.instructions.joinToString("\n")
                         renderMapAndBranches(osrmRoute)
                     }
