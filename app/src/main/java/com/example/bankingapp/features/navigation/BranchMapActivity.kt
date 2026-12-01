@@ -23,7 +23,7 @@ import com.example.bankingapp.common.utils.UiFilterHelper
 import com.example.bankingapp.features.transactions.DemoSessionProvider
 import com.google.android.material.button.MaterialButton
 import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.tileprovider.tilesource.XYTileSource
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
@@ -64,7 +64,7 @@ class BranchMapActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val osmConfig = Configuration.getInstance()
-        osmConfig.userAgentValue = packageName
+        osmConfig.userAgentValue = "BakaBankStudentApp/1.0 (Android; TDTU)"
         val basePath = File(cacheDir, "osmdroid")
         val tileCache = File(basePath, "tiles")
         tileCache.mkdirs()
@@ -85,7 +85,20 @@ class BranchMapActivity : AppCompatActivity() {
         tvRouteDetails = findViewById(R.id.tvRouteDetails)
         containerBranches = findViewById(R.id.containerBranches)
 
-        osmMapView.setTileSource(TileSourceFactory.MAPNIK)
+        osmMapView.setTileSource(
+            XYTileSource(
+                "OSMFrance",
+                1,
+                19,
+                256,
+                ".png",
+                arrayOf(
+                    "https://a.tile.openstreetmap.fr/osmfr/",
+                    "https://b.tile.openstreetmap.fr/osmfr/",
+                    "https://c.tile.openstreetmap.fr/osmfr/"
+                )
+            )
+        )
         osmMapView.setMultiTouchControls(true)
         osmMapView.controller.setZoom(14.5)
 

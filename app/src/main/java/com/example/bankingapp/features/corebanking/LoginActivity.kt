@@ -24,9 +24,19 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        val mainView = findViewById<android.view.View>(R.id.main)
+        val initLeft = mainView.paddingLeft
+        val initTop = mainView.paddingTop
+        val initRight = mainView.paddingRight
+        val initBottom = mainView.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(mainView) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            v.setPadding(
+                initLeft + systemBars.left,
+                initTop + systemBars.top,
+                initRight + systemBars.right,
+                initBottom + systemBars.bottom
+            )
             insets
         }
 
