@@ -1136,6 +1136,9 @@ const handleChatMessage = async (req, res) => {
 
         // 4. Tải ngữ cảnh thực tế từ DB & Gọi Gemini API thông qua gemini.service.js
         const dbContext = await loadChatbotDbContext(pool, currentUser, userLocation);
+        if (req.body && req.body.client_context) {
+            dbContext.clientContextSummary = String(req.body.client_context);
+        }
         let nlpResult = null;
 
         if (geminiService.isGeminiConfigured()) {

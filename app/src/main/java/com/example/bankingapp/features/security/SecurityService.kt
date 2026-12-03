@@ -21,6 +21,7 @@ class SecurityService(
     private val secureRandom = SecureRandom()
 
     var onEkycSaved: ((EkycVerification) -> Unit)? = null
+    var onEkycApproved: ((EkycVerification) -> Unit)? = null
     var onOtpSaved: ((OtpChallenge) -> Unit)? = null
     var onAuditLogSaved: ((AuditLog) -> Unit)? = null
 
@@ -115,6 +116,9 @@ class SecurityService(
         )
         ekycMap[ekycId] = updated
         onEkycSaved?.invoke(updated)
+        if (approved) {
+            onEkycApproved?.invoke(updated)
+        }
 
         val action = if (approved) "EKYC_REVIEW_APPROVED" else "EKYC_REVIEW_REJECTED"
         val detailMsg = if (approved) {
@@ -151,6 +155,19 @@ class SecurityService(
         return ekycMap.values
             .filter { it.userId == userId }
             .maxByOrNull { it.updatedAt }
+    }
+
+    @Synchronized
+    fun syncUserFullName(userId: String, newFullName: String) {
+        val cleanName = newFullName.trim()
+        if (cleanName.isBlank()) return
+        ekycMap.values
+            .filter { it.userId == userId && it.fullName != cleanName }
+            .forEach { existing ->
+                val updated = existing.copy(fullName = cleanName)
+                ekycMap[existing.ekycId] = updated
+                onEkycSaved?.invoke(updated)
+            }
     }
 
     @Synchronized

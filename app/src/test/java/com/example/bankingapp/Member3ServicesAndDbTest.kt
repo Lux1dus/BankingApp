@@ -284,6 +284,22 @@ class Member3ServicesAndDbTest {
         }
     }
 
+    @Test
+    fun bankServerApiClient_normalizesBaseUrlAndHealthEndpoint() {
+        val original = com.example.bankingapp.common.network.BankServerApiClient.baseUrl
+        try {
+            assertEquals(
+                "http://10.0.2.2:3030/v1",
+                com.example.bankingapp.common.network.BankServerApiClient.DEFAULT_EMULATOR_BASE_URL
+            )
+            com.example.bankingapp.common.network.BankServerApiClient.setServerBaseUrl("http://192.168.18.35:3030/")
+            assertEquals("http://192.168.18.35:3030/v1", com.example.bankingapp.common.network.BankServerApiClient.baseUrl)
+            assertEquals("http://192.168.18.35:3030/health", com.example.bankingapp.common.network.BankServerApiClient.healthUrl())
+        } finally {
+            com.example.bankingapp.common.network.BankServerApiClient.setServerBaseUrl(original)
+        }
+    }
+
     private class FakeBankingDatabaseStore : BankingDatabaseStore {
         private val users = LinkedHashMap<String, User>()
         private val accounts = LinkedHashMap<String, BankAccount>()

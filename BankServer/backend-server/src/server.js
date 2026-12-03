@@ -9,23 +9,25 @@ const coreRoutes = require('./routes/core.routes');
 const utilitiesRoutes = require('./routes/utilities.routes');
 const navigationRoutes = require('./routes/navigation.routes');
 const chatbotRoutes = require('./routes/chatbot.routes');
+const syncRoutes = require('./routes/sync.routes');
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 
 // Gắn các nhóm API theo chuẩn /v1
 app.use('/v1', coreRoutes);
 app.use('/v1', utilitiesRoutes);
 app.use('/v1/navigation', navigationRoutes);
 app.use('/v1/chatbot', chatbotRoutes);
+app.use('/v1/sync', syncRoutes);
 // Alias rút gọn POST /v1/chat cho App Bank gọi trực tiếp Gemini Chatbot
 app.post('/v1/chat', optionalAuthenticateJWT, chatbotRoutes.handleChatMessage);
 
 // Healthcheck endpoint
 app.get('/health', (req, res) => res.status(200).json({
     status: 'OK',
-    modules: ['core', 'utilities', 'navigation', 'chatbot']
+    modules: ['core', 'utilities', 'navigation', 'chatbot', 'sync']
 }));
 
 /**

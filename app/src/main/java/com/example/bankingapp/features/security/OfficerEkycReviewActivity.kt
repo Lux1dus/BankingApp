@@ -15,6 +15,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.R
 import com.example.bankingapp.common.utils.FormatAndSecurityUtils
 import com.example.bankingapp.common.utils.UiFilterHelper
+import com.example.bankingapp.features.corebanking.AuthService
 import com.example.bankingapp.features.transactions.DemoSessionProvider
 import com.google.android.material.button.MaterialButton
 
@@ -110,8 +111,9 @@ class OfficerEkycReviewActivity : AppCompatActivity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
+            val displayName = item.fullName.ifBlank { AuthService.getUserById(item.userId)?.fullName ?: item.userId }
             val titleTv = TextView(this).apply {
-                text = "${item.fullName.ifBlank { item.userId }} (${item.ekycId})"
+                text = "$displayName (${item.ekycId})"
                 setTextColor(ContextCompat.getColor(this@OfficerEkycReviewActivity, R.color.bank_text_primary))
                 textSize = 15f
                 setTypeface(null, android.graphics.Typeface.BOLD)

@@ -50,3 +50,32 @@ data class UtilityOrder(
     val holdExpiresAt: Long? = null,
     val createdAt: Long = System.currentTimeMillis()
 )
+
+data class FlightOffer(
+    val offerId: String,
+    val providerCode: String,
+    val airline: String,
+    val flightNumber: String,
+    val origin: String,
+    val originName: String,
+    val destination: String,
+    val destinationName: String,
+    val departureDate: String,
+    val departureTime: String,
+    val arrivalTime: String,
+    val priceVnd: BigDecimal,
+    val originalAmount: Double = 0.0,
+    val originalCurrency: String = "VND",
+    val title: String = "",
+    val isLiveDuffel: Boolean = true
+)
+
+data class CatalogOffer(
+    val catalogItemId: String,
+    val serviceType: String,
+    val providerCode: String,
+    val title: String,
+    val priceVnd: BigDecimal,
+    val subtitle: String = "",
+    val isLiveFromServer: Boolean = true
+)

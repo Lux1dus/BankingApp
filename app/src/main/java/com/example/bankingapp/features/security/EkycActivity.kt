@@ -226,10 +226,15 @@ class EkycActivity : AppCompatActivity() {
     }
 
     private fun refreshEkycStatus() {
+        val activeId = DemoSessionProvider.activeCustomerId()
+        val activeUser = AuthService.getUserById(activeId)
         val security = DemoSessionProvider.securityService
-        val latest = security.getLatestEkycForUser(DemoSessionProvider.activeCustomerId())
-        val attempts = security.getEkycAttemptCount(DemoSessionProvider.activeCustomerId())
+        val latest = security.getLatestEkycForUser(activeId)
+        val attempts = security.getEkycAttemptCount(activeId)
         if (latest == null) {
+            if (!etFullName.hasFocus() && activeUser != null) {
+                etFullName.setText(activeUser.fullName)
+            }
             tvCurrentEkycStatus.text = "CHƯA NỘP HỒ SƠ"
             tvCurrentEkycStatus.setBackgroundResource(R.drawable.bg_badge_info)
             tvCurrentEkycStatus.setTextColor(ContextCompat.getColor(this, R.color.status_info_text))
@@ -237,6 +242,13 @@ class EkycActivity : AppCompatActivity() {
             setFormEnabled(true)
             btnSubmitEkyc.text = "Gửi hồ sơ định danh"
             return
+        }
+
+        if (latest.status == EkycStatus.PENDING || latest.status == EkycStatus.APPROVED) {
+            val syncedName = latest.fullName.ifBlank { activeUser?.fullName ?: "" }
+            if (etFullName.text.toString() != syncedName) {
+                etFullName.setText(syncedName)
+            }
         }
 
         if (docPhotoUrl.isBlank() && latest.documentPhotoUrl.isNotBlank()) {

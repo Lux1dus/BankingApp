@@ -124,6 +124,96 @@ class ChatbotService(
         return botMsg
     }
 
+    @Synchronized
+    fun recordUserMessage(
+        userId: String,
+        rawInput: String,
+        inputType: ChatInputType = ChatInputType.TEXT
+    ): ChatMessage {
+        val session = getOrCreateSession(userId)
+        val userMsg = ChatMessage(
+            messageId = "MSG-${UUID.randomUUID().toString().take(8).uppercase()}",
+            sessionId = session.sessionId,
+            sender = ChatSender.USER,
+            inputType = inputType,
+            messageText = rawInput.trim()
+        )
+        messagesBySession.getOrPut(session.sessionId) { mutableListOf() }.add(userMsg)
+        onMessageSaved?.invoke(userMsg)
+        return userMsg
+    }
+
+    @Synchronized
+    fun recordExternalBotReply(
+        sessionId: String,
+        replyText: String,
+        intent: String,
+        actionDestination: String?,
+        actionLabel: String?,
+        aiProvider: String,
+        aiModel: String?
+    ): ChatMessage {
+        val hasAction = !actionDestination.isNullOrBlank()
+        val safeLabel = (actionLabel ?: "").replace("\\", "\\\\").replace("\"", "\\\"")
+        val safeModel = (aiModel ?: "").replace("\\", "\\\\").replace("\"", "\\\"")
+        val paramsJson = """{"label":"$safeLabel","aiProvider":"$aiProvider","aiModel":"$safeModel"}"""
+        val botMsg = ChatMessage(
+            messageId = "MSG-${UUID.randomUUID().toString().take(8).uppercase()}",
+            sessionId = sessionId,
+            sender = ChatSender.BOT,
+            inputType = ChatInputType.TEXT,
+            messageText = replyText,
+            detectedIntent = intent,
+            extractedEntitiesJson = "{}",
+            actionType = if (hasAction) ChatActionType.NAVIGATE else ChatActionType.NONE,
+            actionDestination = actionDestination?.takeIf { it.isNotBlank() },
+            actionParamsJson = paramsJson,
+            createdAt = System.currentTimeMillis() + 1L
+        )
+        messagesBySession.getOrPut(sessionId) { mutableListOf() }.add(botMsg)
+        onMessageSaved?.invoke(botMsg)
+        return botMsg
+    }
+
+    @Synchronized
+    fun recordOfflineBotReply(userId: String, sessionId: String, rawInput: String): ChatMessage {
+        val (intent, entitiesJson) = extractIntentAndEntities(rawInput.trim())
+        val action = buildDeepLinkAction(intent, entitiesJson)
+        val replyText = buildContextualReply(userId, intent)
+        val botMsg = ChatMessage(
+            messageId = "MSG-${UUID.randomUUID().toString().take(8).uppercase()}",
+            sessionId = sessionId,
+            sender = ChatSender.BOT,
+            inputType = ChatInputType.TEXT,
+            messageText = replyText,
+            detectedIntent = intent,
+            extractedEntitiesJson = entitiesJson,
+            actionType = action?.actionType ?: ChatActionType.NONE,
+            actionDestination = action?.destinationUri,
+            actionParamsJson = action?.paramsJson,
+            createdAt = System.currentTimeMillis() + 1L
+        )
+        messagesBySession.getOrPut(sessionId) { mutableListOf() }.add(botMsg)
+        onMessageSaved?.invoke(botMsg)
+        return botMsg
+    }
+
+    fun buildClientContextSummary(userId: String): String {
+        val accounts = accountRepository.getAccountsByUserId(userId)
+        val checking = accounts.firstOrNull { it.accountType == AccountType.CHECKING }
+        val saving = accounts.firstOrNull { it.accountType == AccountType.SAVING }
+        val mortgage = accounts.firstOrNull { it.accountType == AccountType.MORTGAGE }
+        val rate12 = accountService.getSavingRateById("RATE_12M")?.interestRate ?: BigDecimal("6.5")
+        val ekycStatus = securityService.getLatestEkycForUser(userId)?.status?.name ?: "NOT_SUBMITTED"
+        return buildString {
+            append("UserId=$userId")
+            if (checking != null) append(" | TK Thanh toán (${checking.accountNumber}): ${FormatAndSecurityUtils.formatVnd(checking.balance)}")
+            if (saving != null) append(" | TK Tiết kiệm: ${FormatAndSecurityUtils.formatVnd(saving.balance)} (Lãi suất 12T: ${rate12}%/năm)")
+            if (mortgage != null) append(" | Dư nợ vay: ${FormatAndSecurityUtils.formatVnd(mortgage.balance)}")
+            append(" | eKYC: $ekycStatus")
+        }
+    }
+
     fun extractIntentAndEntities(cleanInput: String): Pair<String, String> {
         val q = cleanInput.lowercase()
         return when {

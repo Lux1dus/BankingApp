@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.bankingapp.R
+import com.example.bankingapp.common.network.BankServerApiClient
 import com.example.bankingapp.features.corebanking.AccountManagementActivity
 import com.example.bankingapp.features.corebanking.CustomerProfileActivity
 import com.example.bankingapp.features.navigation.BranchMapActivity
@@ -26,13 +27,18 @@ import com.example.bankingapp.features.transactions.TransferActivity
 import com.example.bankingapp.features.utilities.UtilitiesActivity
 import com.example.bankingapp.features.utilities.UtilityServiceType
 import com.google.android.material.button.MaterialButton
+import org.json.JSONObject
+import java.util.concurrent.Executors
 
 class ChatbotActivity : AppCompatActivity() {
 
     private lateinit var scrollChat: ScrollView
     private lateinit var containerChatMessages: LinearLayout
     private lateinit var etChatInput: EditText
+    private lateinit var btnSendChat: MaterialButton
     private lateinit var sessionId: String
+    private var isThinking: Boolean = false
+    private val chatExecutor = Executors.newSingleThreadExecutor()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,46 +53,86 @@ class ChatbotActivity : AppCompatActivity() {
         scrollChat = findViewById(R.id.scrollChat)
         containerChatMessages = findViewById(R.id.containerChatMessages)
         etChatInput = findViewById(R.id.etChatInput)
+        btnSendChat = findViewById(R.id.btnSendChat)
 
         findViewById<MaterialButton>(R.id.btnBack).setOnClickListener { finish() }
 
         val userId = DemoSessionProvider.activeCustomerId()
         sessionId = DemoSessionProvider.chatbotService.getOrCreateSession(userId).sessionId
 
-        findViewById<MaterialButton>(R.id.btnSendChat).setOnClickListener {
+        btnSendChat.setOnClickListener {
             val text = etChatInput.text.toString().trim()
-            if (text.isNotEmpty()) {
+            if (text.isNotEmpty() && !isThinking) {
                 etChatInput.setText("")
                 sendToBot(text, ChatInputType.TEXT)
             }
         }
 
         findViewById<MaterialButton>(R.id.chipElec).setOnClickListener {
-            sendToBot("Tôi muốn thanh toán tiền điện", ChatInputType.QUICK_REPLY)
+            if (!isThinking) sendToBot("Tôi muốn thanh toán tiền điện", ChatInputType.QUICK_REPLY)
         }
         findViewById<MaterialButton>(R.id.chipTopup).setOnClickListener {
-            sendToBot("Nạp tiền điện thoại", ChatInputType.QUICK_REPLY)
+            if (!isThinking) sendToBot("Nạp tiền điện thoại", ChatInputType.QUICK_REPLY)
         }
         findViewById<MaterialButton>(R.id.chipMonthlyTx).setOnClickListener {
-            sendToBot("Xem giao dịch tháng này", ChatInputType.QUICK_REPLY)
+            if (!isThinking) sendToBot("Xem giao dịch tháng này", ChatInputType.QUICK_REPLY)
         }
         findViewById<MaterialButton>(R.id.chipBalance).setOnClickListener {
-            sendToBot("Kiểm tra số dư tài khoản và lãi suất", ChatInputType.QUICK_REPLY)
+            if (!isThinking) sendToBot("Kiểm tra số dư tài khoản và lãi suất", ChatInputType.QUICK_REPLY)
         }
         findViewById<MaterialButton>(R.id.chipBranch).setOnClickListener {
-            sendToBot("Tìm chi nhánh ngân hàng gần nhất", ChatInputType.QUICK_REPLY)
+            if (!isThinking) sendToBot("Tìm chi nhánh ngân hàng gần nhất", ChatInputType.QUICK_REPLY)
         }
         findViewById<MaterialButton>(R.id.chipFlight).setOnClickListener {
-            sendToBot("Đặt vé máy bay", ChatInputType.QUICK_REPLY)
+            if (!isThinking) sendToBot("Đặt vé máy bay đi Hà Nội", ChatInputType.QUICK_REPLY)
         }
 
         renderMessages()
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        chatExecutor.shutdownNow()
+    }
+
     private fun sendToBot(text: String, inputType: ChatInputType) {
         val userId = DemoSessionProvider.activeCustomerId()
-        DemoSessionProvider.chatbotService.processUserInput(userId, text, inputType)
+        val chatbot = DemoSessionProvider.chatbotService
+        chatbot.recordUserMessage(userId, text, inputType)
+        val contextSummary = chatbot.buildClientContextSummary(userId)
+
+        isThinking = true
+        btnSendChat.isEnabled = false
         renderMessages()
+
+        chatExecutor.execute {
+            try {
+                val remote = BankServerApiClient.sendChatMessageSync(
+                    message = text,
+                    sessionId = sessionId,
+                    clientContextSummary = contextSummary
+                )
+                chatbot.recordExternalBotReply(
+                    sessionId = sessionId,
+                    replyText = remote.replyText,
+                    intent = remote.intent,
+                    actionDestination = remote.deepLink,
+                    actionLabel = remote.actionLabel,
+                    aiProvider = remote.aiProvider,
+                    aiModel = remote.aiModel
+                )
+            } catch (_: Exception) {
+                // Fallback offline sang rule-based nội bộ khi BankServer chưa bật hoặc mất mạng
+                chatbot.recordOfflineBotReply(userId, sessionId, text)
+            }
+
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                isThinking = false
+                btnSendChat.isEnabled = true
+                renderMessages()
+            }
+        }
     }
 
     private fun renderMessages() {
@@ -121,8 +167,17 @@ class ChatbotActivity : AppCompatActivity() {
                 )
             }
 
+            val meta = parseBotParams(msg.actionParamsJson)
+            val botTitle = when {
+                meta.aiProvider.equals("gemini", ignoreCase = true) && meta.aiModel.isNotBlank() ->
+                    "BakaBank Gemini AI (${meta.aiModel})"
+                meta.aiProvider.equals("gemini", ignoreCase = true) ->
+                    "BakaBank Gemini AI"
+                else -> "AI Assistant"
+            }
+
             val senderLabel = TextView(this).apply {
-                text = if (msg.sender == ChatSender.USER) "Bạn" else "AI Assistant"
+                text = if (msg.sender == ChatSender.USER) "Bạn" else botTitle
                 textSize = 10f
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 setTextColor(
@@ -143,13 +198,15 @@ class ChatbotActivity : AppCompatActivity() {
             bubble.addView(bodyTv)
 
             if (msg.sender == ChatSender.BOT && msg.hasAction()) {
-                val action = DemoSessionProvider.chatbotService.buildDeepLinkAction(
+                val fallbackAction = DemoSessionProvider.chatbotService.buildDeepLinkAction(
                     msg.detectedIntent.orEmpty(),
                     msg.extractedEntitiesJson ?: "{}"
                 )
-                if (action != null) {
+                val destUri = msg.actionDestination?.takeIf { it.isNotBlank() } ?: fallbackAction?.destinationUri
+                val btnLabel = meta.label.ifBlank { fallbackAction?.label ?: "Mở tính năng" }
+                if (!destUri.isNullOrBlank()) {
                     val btnAction = MaterialButton(this).apply {
-                        text = "${action.label} →"
+                        text = "$btnLabel →"
                         textSize = 12f
                         setBackgroundColor(ContextCompat.getColor(this@ChatbotActivity, R.color.bank_teal))
                         setTextColor(Color.WHITE)
@@ -159,7 +216,7 @@ class ChatbotActivity : AppCompatActivity() {
                         ).apply {
                             topMargin = (8 * dp).toInt()
                         }
-                        setOnClickListener { navigateByDeepLink(action.destinationUri) }
+                        setOnClickListener { navigateByDeepLink(destUri) }
                     }
                     bubble.addView(btnAction)
                 }
@@ -169,32 +226,61 @@ class ChatbotActivity : AppCompatActivity() {
             containerChatMessages.addView(wrapper)
         }
 
+        if (isThinking) {
+            val thinkingTv = TextView(this).apply {
+                text = "BakaBank Gemini AI đang xử lý..."
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(this@ChatbotActivity, R.color.bank_text_secondary))
+                setBackgroundResource(R.drawable.bg_card_rounded)
+                val pad = (10 * dp).toInt()
+                setPadding(pad, pad, pad, pad)
+            }
+            containerChatMessages.addView(thinkingTv)
+        }
+
         scrollChat.post { scrollChat.fullScroll(View.FOCUS_DOWN) }
     }
 
+    private data class BotMeta(val label: String, val aiProvider: String, val aiModel: String)
+
+    private fun parseBotParams(rawJson: String?): BotMeta {
+        if (rawJson.isNullOrBlank()) return BotMeta("", "", "")
+        return try {
+            val obj = JSONObject(rawJson)
+            BotMeta(
+                label = obj.optString("label", ""),
+                aiProvider = obj.optString("aiProvider", ""),
+                aiModel = obj.optString("aiModel", "")
+            )
+        } catch (_: Exception) {
+            BotMeta("", "", "")
+        }
+    }
+
     private fun navigateByDeepLink(destinationUri: String) {
-        val intent = when (destinationUri) {
-            "app://utilities/electricity" -> Intent(this, UtilitiesActivity::class.java)
-                .putExtra(UtilitiesActivity.EXTRA_PRESELECT_TYPE, UtilityServiceType.ELECTRICITY.name)
-            "app://utilities/water" -> Intent(this, UtilitiesActivity::class.java)
-                .putExtra(UtilitiesActivity.EXTRA_PRESELECT_TYPE, UtilityServiceType.WATER.name)
-            "app://utilities/phone_topup" -> Intent(this, UtilitiesActivity::class.java)
-                .putExtra(UtilitiesActivity.EXTRA_PRESELECT_TYPE, UtilityServiceType.PHONE_TOPUP.name)
-            "app://utilities/flight" -> Intent(this, UtilitiesActivity::class.java)
+        val uri = destinationUri.trim().lowercase()
+        val intent = when {
+            uri.contains("flight") -> Intent(this, UtilitiesActivity::class.java)
                 .putExtra(UtilitiesActivity.EXTRA_PRESELECT_TYPE, UtilityServiceType.FLIGHT.name)
-            "app://utilities/movie" -> Intent(this, UtilitiesActivity::class.java)
+            uri.contains("water") -> Intent(this, UtilitiesActivity::class.java)
+                .putExtra(UtilitiesActivity.EXTRA_PRESELECT_TYPE, UtilityServiceType.WATER.name)
+            uri.contains("electricity") || uri.contains("bill-payment") -> Intent(this, UtilitiesActivity::class.java)
+                .putExtra(UtilitiesActivity.EXTRA_PRESELECT_TYPE, UtilityServiceType.ELECTRICITY.name)
+            uri.contains("topup") -> Intent(this, UtilitiesActivity::class.java)
+                .putExtra(UtilitiesActivity.EXTRA_PRESELECT_TYPE, UtilityServiceType.PHONE_TOPUP.name)
+            uri.contains("movie") -> Intent(this, UtilitiesActivity::class.java)
                 .putExtra(UtilitiesActivity.EXTRA_PRESELECT_TYPE, UtilityServiceType.MOVIE.name)
-            "app://utilities/hotel" -> Intent(this, UtilitiesActivity::class.java)
+            uri.contains("hotel") -> Intent(this, UtilitiesActivity::class.java)
                 .putExtra(UtilitiesActivity.EXTRA_PRESELECT_TYPE, UtilityServiceType.HOTEL.name)
-            "app://utilities/ecommerce" -> Intent(this, UtilitiesActivity::class.java)
+            uri.contains("ecommerce") -> Intent(this, UtilitiesActivity::class.java)
                 .putExtra(UtilitiesActivity.EXTRA_PRESELECT_TYPE, UtilityServiceType.ECOMMERCE.name)
-            "app://transactions/history" -> Intent(this, TransactionHistoryActivity::class.java)
-            "app://transactions/deposit_withdraw" -> Intent(this, DepositWithdrawActivity::class.java)
-            "app://transactions/transfer" -> Intent(this, TransferActivity::class.java)
-            "app://navigation/branches" -> Intent(this, BranchMapActivity::class.java)
-            "app://accounts/manage" -> Intent(this, AccountManagementActivity::class.java)
-            "app://profile" -> Intent(this, CustomerProfileActivity::class.java)
-            "app://security/ekyc" -> Intent(this, EkycActivity::class.java)
+            uri.contains("branch") || uri.contains("navigation") -> Intent(this, BranchMapActivity::class.java)
+            uri.contains("history") -> Intent(this, TransactionHistoryActivity::class.java)
+            uri.contains("deposit") -> Intent(this, DepositWithdrawActivity::class.java)
+            uri.contains("transfer") -> Intent(this, TransferActivity::class.java)
+            uri.contains("account") || uri.contains("loan") -> Intent(this, AccountManagementActivity::class.java)
+            uri.contains("profile") -> Intent(this, CustomerProfileActivity::class.java)
+            uri.contains("ekyc") -> Intent(this, EkycActivity::class.java)
             else -> null
         }
         if (intent != null) {

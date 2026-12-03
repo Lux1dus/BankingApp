@@ -352,5 +352,52 @@ class Member2SecurityTransactionTest {
         assertEquals("Xác thực Sinh trắc học thất bại", txService.getFailureReason(pendingTx.transactionId))
         assertEquals(0, srcBefore.compareTo(accountRepo.getAccountById("acc_checking_01")!!.balance))
     }
+
+    @Test
+    fun ekyc_nameSyncBidirectional_syncsBetweenProfileEkycAndAccounts() {
+        com.example.bankingapp.features.transactions.DemoSessionProvider.detachDatabase()
+        com.example.bankingapp.features.transactions.DemoSessionProvider.resetDemoData()
+        try {
+            // 1. Profile fullName update -> syncs into existing eKYC record
+            com.example.bankingapp.features.corebanking.AuthService.updateCustomerProfile(
+                userId = "user_cust_01",
+                fullName = "Nguyễn Văn An Mới",
+                email = "an@demo.vn",
+                phoneNumber = "0901000001"
+            )
+            val syncedEkyc = com.example.bankingapp.features.transactions.DemoSessionProvider.securityService
+                .getLatestEkycForUser("user_cust_01")
+            assertEquals("Nguyễn Văn An Mới", syncedEkyc?.fullName)
+
+            // 2. Officer rejects -> customer resubmits eKYC with new legal name -> Officer approves -> syncs User & Accounts
+            assertTrue(
+                com.example.bankingapp.features.transactions.DemoSessionProvider.securityService
+                    .reviewEkyc(syncedEkyc!!.ekycId, "user_officer_01", approved = false, reason = "Cập nhật họ tên")
+            )
+            val resubmitted = com.example.bankingapp.features.transactions.DemoSessionProvider.securityService.submitEkyc(
+                userId = "user_cust_01",
+                idCard = "079099001234",
+                docUrl = "demo://cccd_new.jpg",
+                faceUrl = "demo://face_new.jpg",
+                fullName = "Nguyễn Minh Khang"
+            )
+            assertTrue(
+                com.example.bankingapp.features.transactions.DemoSessionProvider.securityService
+                    .reviewEkyc(resubmitted.ekycId, "user_officer_01", approved = true)
+            )
+
+            assertEquals(
+                "Nguyễn Minh Khang",
+                com.example.bankingapp.features.corebanking.AuthService.getUserById("user_cust_01")?.fullName
+            )
+            assertEquals(
+                "Nguyễn Minh Khang",
+                com.example.bankingapp.features.transactions.DemoSessionProvider.accountRepository
+                    .getAccountById("acc_checking_01")?.ownerName
+            )
+        } finally {
+            com.example.bankingapp.features.transactions.DemoSessionProvider.resetDemoData()
+        }
+    }
 }
 

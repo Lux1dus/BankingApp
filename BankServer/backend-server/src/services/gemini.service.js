@@ -1,45 +1,55 @@
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
+const FALLBACK_MODELS = [GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'].filter(
+    (m, i, arr) => m && arr.indexOf(m) === i
+);
 
-// Danh sách tiện ích & màn hình chuẩn của App Bank (khớp với MainActivity.kt)
+// Danh sách tiện ích & màn hình chuẩn của App BakaBank
 const APP_UTILITIES_CATALOG = [
     {
         tool_title: 'Chi nhánh & ATM',
         action_label: 'Mở Chi nhánh & ATM',
         intent_examples: ['Find_Nearest_ATM', 'Find_Nearest_Branch'],
         deep_link_template: 'app://navigation/branch-map?mode={walking|two_wheeler|driving|transit}&type={ATM|BRANCH|BOTH}&autoRoute=true',
-        description: 'Tìm cây ATM / chi nhánh ngân hàng gần nhất, hiển thị khoảng cách và chỉ đường theo phương tiện (walking = đi bộ, two_wheeler = xe máy, driving = ô tô, transit = xe buýt).'
+        description: 'Tìm cây ATM / chi nhánh ngân hàng gần nhất, hiển thị bản đồ OSM và chỉ đường đi bộ OSRM.'
     },
     {
-        tool_title: 'Nhắc hóa đơn',
-        action_label: 'Mở Thanh toán hóa đơn',
+        tool_title: 'Thanh toán điện',
+        action_label: 'Mở Thanh toán tiền điện',
         intent_examples: ['Pay_Utility_Bill'],
-        deep_link_template: 'app://utilities/bill-payment?type={ELECTRICITY|WATER}',
-        description: 'Tra cứu và thanh toán hóa đơn tiền điện (EVNHCMC), tiền nước (SAWACO) từ danh sách hóa đơn chờ thanh toán.'
+        deep_link_template: 'app://utilities/bill-payment?type=ELECTRICITY',
+        description: 'Tra cứu và thanh toán hóa đơn tiền điện EVN TP.HCM.'
+    },
+    {
+        tool_title: 'Thanh toán nước',
+        action_label: 'Mở Thanh toán tiền nước',
+        intent_examples: ['Pay_Utility_Bill'],
+        deep_link_template: 'app://utilities/bill-payment?type=WATER',
+        description: 'Tra cứu và thanh toán hóa đơn tiền nước SAWACO.'
     },
     {
         tool_title: 'Nạp điện thoại',
         action_label: 'Mở Nạp điện thoại',
         intent_examples: ['TOPUP_PHONE'],
         deep_link_template: 'app://utilities/mobile-topup?phone={phone}&amount={amount}',
-        description: 'Nạp tiền điện thoại trả trước/trả sau tự động nhận diện nhà mạng Viettel, VinaPhone, MobiFone.'
+        description: 'Nạp tiền điện thoại trả trước tự động nhận diện nhà mạng Viettel, VinaPhone, MobiFone.'
     },
     {
         tool_title: 'Đặt vé máy bay',
-        action_label: 'Mở Đặt vé máy bay',
+        action_label: 'Mở Đặt vé máy bay (Duffel)',
         intent_examples: ['Book_Flight'],
         deep_link_template: 'app://booking/flights?origin={SGN}&dest={HAN}&date={YYYY-MM-DD}',
-        description: 'Tìm kiếm chuyến bay nội địa (Vietnam Airlines, Vietjet Air), chọn sân bay IATA, giữ chỗ và thanh toán.'
+        description: 'Tìm kiếm chuyến bay trực tiếp qua Duffel API theo sân bay IATA (SGN, HAN, DAD...) và đặt vé.'
     },
     {
         tool_title: 'Vé xem phim CGV',
-        action_label: 'Mở Vé xem phim CGV',
+        action_label: 'Mở Đặt vé xem phim',
         intent_examples: ['BOOK_ENTERTAINMENT'],
         deep_link_template: 'app://booking/movies?provider=CGV',
-        description: 'Xem lịch chiếu rạp CGV, chọn sơ đồ ghế ngồi và đặt vé xem phim.'
+        description: 'Xem lịch chiếu rạp CGV và đặt vé xem phim.'
     },
     {
         tool_title: 'Đặt khách sạn',
@@ -50,78 +60,83 @@ const APP_UTILITIES_CATALOG = [
     },
     {
         tool_title: 'Mua sắm TMĐT',
-        action_label: 'Mở Mua sắm TMĐT',
+        action_label: 'Mở Thanh toán mua sắm',
         intent_examples: ['ECOMMERCE_PAYMENT'],
-        deep_link_template: 'app://utilities/ecommerce?platform={SHOPEE|LAZADA|AMAZON}',
-        description: 'Thanh toán đơn hàng và voucher mua sắm Shopee, Lazada, Amazon.'
+        deep_link_template: 'app://utilities/ecommerce?platform={SHOPEE|LAZADA}',
+        description: 'Thanh toán đơn hàng mua sắm thương mại điện tử.'
     },
     {
-        tool_title: 'Tính khoản vay',
-        action_label: 'Mở Tính khoản vay',
-        intent_examples: ['LOAN_CALCULATOR'],
-        deep_link_template: 'app://utilities/loan-calculator',
-        description: 'Ước tính tiền trả góp hàng tháng theo số tiền vay và kỳ hạn 1-25 năm.'
+        tool_title: 'Tài khoản & Lãi suất',
+        action_label: 'Xem Tài khoản & Lãi suất',
+        intent_examples: ['CHECK_BALANCE', 'ASK_SAVING_RATE'],
+        deep_link_template: 'app://accounts/manage',
+        description: 'Kiểm tra số dư tài khoản thanh toán, sổ tiết kiệm, lãi suất và khoản vay thế chấp.'
     },
     {
-        tool_title: 'Đổi ngoại tệ',
-        action_label: 'Mở Đổi ngoại tệ',
-        intent_examples: ['FX_CONVERTER'],
-        deep_link_template: 'app://utilities/fx',
-        description: 'Tra cứu tỷ giá ngoại tệ trực tiếp.'
+        tool_title: 'Chuyển tiền',
+        action_label: 'Mở Chuyển tiền',
+        intent_examples: ['TRANSFER_MONEY'],
+        deep_link_template: 'app://transactions/transfer',
+        description: 'Chuyển tiền nội bộ BakaBank hoặc liên ngân hàng (VCB, MB, TCB, BIDV, ACB) với xác thực OTP 2FA & Sinh trắc học.'
     },
     {
-        tool_title: 'Ghi chú nhanh',
-        action_label: 'Mở Ghi chú nhanh',
-        intent_examples: ['QUICK_NOTE'],
-        deep_link_template: 'app://utilities/notes',
-        description: 'Lưu nhanh danh sách việc tài chính cần làm.'
+        tool_title: 'Lịch sử giao dịch',
+        action_label: 'Xem Lịch sử giao dịch',
+        intent_examples: ['VIEW_MONTHLY_TRANSACTIONS'],
+        deep_link_template: 'app://transactions/history',
+        description: 'Tra cứu sao kê và lịch sử giao dịch theo thời gian.'
+    },
+    {
+        tool_title: 'Định danh eKYC',
+        action_label: 'Mở Định danh eKYC',
+        intent_examples: ['VERIFY_EKYC'],
+        deep_link_template: 'app://security/ekyc',
+        description: 'Gửi hồ sơ định danh điện tử CCCD và ảnh khuôn mặt để chuyên viên phê duyệt.'
     }
 ];
 
-// JSON Schema chuẩn cho Structured Output của Gemini Interactions API
 const CHATBOT_RESPONSE_SCHEMA = {
-    type: 'object',
+    type: 'OBJECT',
     properties: {
         reply: {
-            type: 'string',
-            description: 'Câu trả lời tự nhiên, thân thiện bằng tiếng Việt hướng dẫn khách hàng sử dụng ứng dụng NEXA Bank.'
+            type: 'STRING',
+            description: 'Câu trả lời tự nhiên, ngắn gọn, thân thiện bằng tiếng Việt của Trợ lý AI BakaBank.'
         },
         intent: {
-            type: 'string',
-            description: 'Mã ý định: Find_Nearest_ATM, Find_Nearest_Branch, Pay_Utility_Bill, TOPUP_PHONE, Book_Flight, BOOK_ENTERTAINMENT, ECOMMERCE_PAYMENT, TRANSFER_MONEY, ASK_SAVING_RATE, CHECK_BALANCE, LOAN_CALCULATOR, FX_CONVERTER, QUICK_NOTE, GENERAL_HELP'
+            type: 'STRING',
+            description: 'Mã ý định: Find_Nearest_ATM, Find_Nearest_Branch, Pay_Utility_Bill, TOPUP_PHONE, Book_Flight, BOOK_ENTERTAINMENT, ECOMMERCE_PAYMENT, TRANSFER_MONEY, ASK_SAVING_RATE, CHECK_BALANCE, VIEW_MONTHLY_TRANSACTIONS, VERIFY_EKYC, GENERAL_HELP'
         },
         tool_title: {
-            type: 'string',
-            description: 'Tên chính xác của công cụ/tiện ích trong ứng dụng (VD: "Chi nhánh & ATM", "Nhắc hóa đơn", "Đặt vé máy bay", "Nạp điện thoại", "Tính khoản vay"). Để chuỗi rỗng nếu không cần mở công cụ.'
+            type: 'STRING',
+            description: 'Tên tiện ích trong ứng dụng (VD: "Đặt vé máy bay", "Chi nhánh & ATM"). Để rỗng nếu không cần.'
         },
         action_label: {
-            type: 'string',
-            description: 'Nhãn hiển thị trên nút bấm CTA trong ChatActivity (VD: "Mở Chi nhánh & ATM", "Mở Thanh toán hóa đơn"). Để chuỗi rỗng nếu không cần nút bấm.'
+            type: 'STRING',
+            description: 'Nhãn nút bấm điều hướng trong app (VD: "Mở Đặt vé máy bay (Duffel)"). Để rỗng nếu không cần.'
         },
         deep_link: {
-            type: 'string',
-            description: 'Đường dẫn Deep Link nội bộ để App mở đúng màn hình và tự cấu hình tham số (VD: "app://navigation/branch-map?mode=walking&type=ATM&autoRoute=true"). Để chuỗi rỗng nếu không cần điều hướng.'
+            type: 'STRING',
+            description: 'Deep Link nội bộ khớp bảng tiện ích (VD: "app://booking/flights?origin=SGN&dest=HAN"). Để rỗng nếu không cần.'
         },
         transport_mode: {
-            type: 'string',
-            description: 'Chế độ di chuyển nếu liên quan tới bản đồ: walking, two_wheeler, driving, transit. Để chuỗi rỗng nếu không áp dụng.'
+            type: 'STRING',
+            description: 'walking, two_wheeler, driving, transit hoặc rỗng.'
         },
         target_type: {
-            type: 'string',
-            description: 'Loại điểm giao dịch nếu liên quan tới bản đồ: ATM, BRANCH, BOTH. Để chuỗi rỗng nếu không áp dụng.'
+            type: 'STRING',
+            description: 'ATM, BRANCH, BOTH hoặc rỗng.'
         },
         suggestions: {
-            type: 'array',
-            items: { type: 'string' },
-            description: 'Danh sách 2 đến 3 câu hỏi gợi ý tiếp theo ngắn gọn bằng tiếng Việt.'
+            type: 'ARRAY',
+            items: { type: 'STRING' },
+            description: '2-3 câu gợi ý tiếp theo ngắn gọn bằng tiếng Việt.'
         }
     },
     required: ['reply', 'intent', 'tool_title', 'action_label', 'deep_link', 'suggestions']
 };
 
 let cachedClient = null;
-// Lưu mapping sessionId -> previous_interaction_id để Gemini nhớ ngữ cảnh hội thoại đa lượt
-const sessionInteractionMap = new Map();
+const sessionHistoryMap = new Map();
 
 function getGeminiClient() {
     if (!GEMINI_API_KEY) {
@@ -135,57 +150,40 @@ function getGeminiClient() {
 }
 
 function isGeminiConfigured() {
-    return Boolean(GEMINI_API_KEY && GEMINI_API_KEY.trim().length > 0);
+    return Boolean(GEMINI_API_KEY && GEMINI_API_KEY.length > 0);
 }
 
-/**
- * Xây dựng System Instruction cho Gemini kèm đầy đủ danh sách tiện ích App & ngữ cảnh thực tế từ Database.
- */
 function buildSystemInstruction(dbContext = {}) {
     const dbServices = Array.isArray(dbContext.services) ? dbContext.services : [];
     const unpaidBills = Array.isArray(dbContext.unpaidBills) ? dbContext.unpaidBills : [];
     const nearbyBranches = Array.isArray(dbContext.nearbyBranches) ? dbContext.nearbyBranches : [];
     const checkingAccount = dbContext.checkingAccount || null;
     const savingRates = Array.isArray(dbContext.savingRates) ? dbContext.savingRates : [];
+    const clientSummary = dbContext.clientContextSummary ? String(dbContext.clientContextSummary) : '';
 
     return [
-        'Bạn là Trợ lý ảo AI chính thức của ứng dụng ngân hàng số NEXA Bank.',
-        'Nhiệm vụ của bạn là giải đáp ngắn gọn, rõ ràng, thân thiện bằng tiếng Việt (xưng "em", gọi khách hàng "anh/chị") và hướng dẫn người dùng thao tác nhanh bằng cách trả về đúng nút điều hướng (Deep Link) tới tiện ích phù hợp trong ứng dụng.',
+        'Bạn là Trợ lý ảo AI chính thức của ngân hàng số BakaBank.',
+        'Trả lời ngắn gọn, tự nhiên, chính xác bằng tiếng Việt (xưng "em", gọi khách hàng "anh/chị") và gắn đúng deep_link của màn hình phù hợp để khách hàng bấm mở ngay.',
         '',
-        '=== DANH SÁCH TIỆN ÍCH & DEEP LINK TRONG APP BANK ===',
+        '=== DANH SÁCH TIỆN ÍCH & DEEP LINK TRONG APP BAKABANK ===',
         JSON.stringify(APP_UTILITIES_CATALOG, null, 2),
         '',
-        '=== DỮ LIỆU THỰC TẾ TỪ DATABASE NGÂN HÀNG ===',
-        `- Tài khoản thanh toán hiện tại: ${checkingAccount ? `${checkingAccount.account_number}, số dư ${Number(checkingAccount.balance).toLocaleString('vi-VN')} VNĐ` : 'Chưa đồng bộ'}`,
-        `- Dịch vụ tiện ích đang hoạt động trong DB (${dbServices.length}): ${dbServices.map(s => `${s.service_name} [${s.service_type}]`).join('; ') || 'Đầy đủ 7 nhóm tiện ích'}`,
-        `- Hóa đơn chưa thanh toán của khách hàng: ${unpaidBills.length > 0 ? unpaidBills.map(b => `${b.service_type} (${b.provider_code}) mã KH ${b.provider_customer_id}: ${Number(b.total_amount).toLocaleString('vi-VN')}đ`).join('; ') : 'Không có hóa đơn tồn đọng'}`,
-        `- Chi nhánh / ATM gần nhất trong DB: ${nearbyBranches.length > 0 ? nearbyBranches.map(b => `${b.name} [${b.branch_type}] tại ${b.address} (cách ~${b.distance_km}km, mở cửa ${b.opening_hours})`).join('; ') : 'Chi nhánh Sài Gòn Quận 1, Cụm ATM Nguyễn Huệ'}`,
-        `- Lãi suất tiết kiệm tham khảo: ${savingRates.length > 0 ? savingRates.map(r => `${r.term_months} tháng: ${r.interest_rate}%/năm`).join(', ') : '6 tháng 5.1%/năm, 12 tháng 6.2%/năm'}`,
+        '=== DỮ LIỆU THỰC TẾ TỪ HỆ THỐNG NGÂN HÀNG ===',
+        clientSummary ? `- Thông tin phiên khách hàng hiện tại trên app: ${clientSummary}` : '',
+        `- Tài khoản thanh toán trong DB Server: ${checkingAccount ? `${checkingAccount.account_number}, số dư ${Number(checkingAccount.balance).toLocaleString('vi-VN')} VNĐ` : 'Chưa đồng bộ'}`,
+        `- Dịch vụ tiện ích đang hoạt động (${dbServices.length}): ${dbServices.map(s => `${s.service_name} [${s.service_type}]`).join('; ') || 'Đầy đủ 7 nhóm tiện ích'}`,
+        `- Hóa đơn chưa thanh toán: ${unpaidBills.length > 0 ? unpaidBills.map(b => `${b.service_type} (${b.provider_code}) mã KH ${b.provider_customer_id}: ${Number(b.total_amount).toLocaleString('vi-VN')}đ`).join('; ') : 'Không có hóa đơn tồn đọng'}`,
+        `- Chi nhánh / ATM gần nhất: ${nearbyBranches.length > 0 ? nearbyBranches.map(b => `${b.name} [${b.branch_type}] tại ${b.address} (~${b.distance_km}km, ${b.opening_hours})`).join('; ') : 'PGD Nguyễn Hữu Thọ (Quận 7), Chi nhánh Sài Gòn (Quận 1)'}`,
+        `- Lãi suất tiết kiệm: ${savingRates.length > 0 ? savingRates.map(r => `${r.term_months} tháng: ${r.interest_rate}%/năm`).join(', ') : '3T 4.2%, 6T 5.3%, 12T 6.5%, 24T 7.0%/năm'}`,
         '',
         '=== QUY TẮC BẮT BUỘC ===',
-        '1. LUÔN trả về JSON hợp lệ theo schema được chỉ định.',
-        '2. Khi khách hàng hỏi tìm cây ATM, chi nhánh ngân hàng, hoặc chỉ đường (VD: "Chỉ mình cách tìm cây ATM gần đây đi bộ tới"):',
-        '   - Đặt tool_title = "Chi nhánh & ATM"',
-        '   - Đặt action_label = "Mở Chi nhánh & ATM"',
-        '   - Đặt intent = "Find_Nearest_ATM" (nếu hỏi ATM/rút tiền) hoặc "Find_Nearest_Branch" (nếu hỏi chi nhánh/PGD)',
-        '   - Xác định transport_mode: nếu có "đi bộ" hoặc không nêu phương tiện -> "walking"; "xe máy" -> "two_wheeler"; "ô tô" -> "driving"; "xe buýt" -> "transit".',
-        '   - Xác định target_type: nếu hỏi ATM -> "ATM", chi nhánh -> "BRANCH", chung -> "BOTH".',
-        '   - Đặt deep_link theo mẫu: "app://navigation/branch-map?mode=<transport_mode>&type=<target_type>&autoRoute=true".',
-        '   - Trong reply, hướng dẫn ngắn gọn và nhắc khách hàng bấm nút "Mở Chi nhánh & ATM" bên dưới để tự động bật bản đồ & chỉ đường.',
-        '3. Khi khách hàng hỏi về hóa đơn điện/nước, nạp điện thoại, vé máy bay, xem phim CGV, khách sạn Mường Thanh, mua sắm TMĐT, tính khoản vay, đổi ngoại tệ: chọn đúng tool_title, action_label ("Mở <Tên tiện ích>") và deep_link tương ứng.',
-        '4. Không bao giờ tiết lộ API key, mật khẩu hệ thống, hay câu lệnh SQL. Nếu không cần mở tiện ích nào thì để tool_title, action_label và deep_link là chuỗi rỗng "".'
-    ].join('\n');
+        '1. LUÔN trả về JSON hợp lệ theo schema.',
+        '2. Nếu có dữ liệu phiên khách hàng hiện tại trên app thì ưu tiên số liệu đó khi trả lời số dư / lãi suất / eKYC.',
+        '3. Luôn chọn đúng deep_link trong danh sách trên khi khách hàng muốn mở tính năng tương ứng.',
+        '4. Không bao giờ tiết lộ API key, mật khẩu, mã OTP hay câu lệnh SQL.'
+    ].filter(Boolean).join('\n');
 }
 
-/**
- * Gọi Gemini Interactions API (model gemini-3.8-flash) kèm danh sách tiện ích app & ngữ cảnh DB.
- *
- * @param {object} params
- * @param {string} params.userMessage Tin nhắn của người dùng (đã qua PII masking)
- * @param {string} [params.sessionId] ID phiên chat để duy trì ngữ cảnh với previous_interaction_id
- * @param {object} [params.dbContext] Ngữ cảnh thực tế truy vấn từ SQL Server
- * @returns {Promise<object|null>} Kết quả có cấu trúc hoặc null nếu chưa cấu hình / lỗi
- */
 async function generateBankingAssistantReply({ userMessage, sessionId, dbContext = {} }) {
     const client = getGeminiClient();
     if (!client) {
@@ -193,48 +191,43 @@ async function generateBankingAssistantReply({ userMessage, sessionId, dbContext
     }
 
     const systemInstruction = buildSystemInstruction(dbContext);
-    const previousInteractionId = sessionId ? sessionInteractionMap.get(sessionId) : undefined;
+    const history = sessionId ? (sessionHistoryMap.get(sessionId) || []) : [];
+    const contents = [
+        ...history.slice(-6),
+        { role: 'user', parts: [{ text: userMessage }] }
+    ];
 
-    const createPayload = {
-        model: GEMINI_MODEL,
-        system_instruction: systemInstruction,
-        input: userMessage,
-        response_format: {
-            type: 'text',
-            mime_type: 'application/json',
-            schema: CHATBOT_RESPONSE_SCHEMA
-        },
-        generation_config: {
-            thinking_level: 'minimal'
+    let response = null;
+    let usedModel = GEMINI_MODEL;
+    let lastError = null;
+
+    for (const modelName of FALLBACK_MODELS) {
+        try {
+            usedModel = modelName;
+            response = await client.models.generateContent({
+                model: modelName,
+                contents,
+                config: {
+                    systemInstruction,
+                    responseMimeType: 'application/json',
+                    responseSchema: CHATBOT_RESPONSE_SCHEMA,
+                    temperature: 0.4
+                }
+            });
+            if (response && response.text) {
+                break;
+            }
+        } catch (err) {
+            lastError = err;
+            console.warn(`⚠️ Gemini model ${modelName} failed: ${err.message}`);
         }
-    };
-
-    if (previousInteractionId) {
-        createPayload.previous_interaction_id = previousInteractionId;
     }
 
-    let interaction;
-    try {
-        interaction = await client.interactions.create(createPayload);
-    } catch (err) {
-        // Nếu previous_interaction_id đã hết hạn, thử lại một lượt mới không gắn previous_interaction_id
-        if (previousInteractionId) {
-            delete createPayload.previous_interaction_id;
-            interaction = await client.interactions.create(createPayload);
-        } else {
-            throw err;
-        }
+    if (!response || !response.text) {
+        throw lastError || new Error('Gemini API không trả về nội dung text');
     }
 
-    if (sessionId && interaction && interaction.id) {
-        sessionInteractionMap.set(sessionId, interaction.id);
-    }
-
-    const rawText = (interaction && interaction.output_text) ? String(interaction.output_text).trim() : '';
-    if (!rawText) {
-        throw new Error('Gemini API không trả về nội dung text');
-    }
-
+    const rawText = String(response.text).trim();
     let parsed;
     try {
         const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
@@ -252,10 +245,20 @@ async function generateBankingAssistantReply({ userMessage, sessionId, dbContext
         };
     }
 
+    const replyText = String(parsed.reply || '').trim() || rawText;
+    if (sessionId) {
+        const nextHistory = [
+            ...history.slice(-6),
+            { role: 'user', parts: [{ text: userMessage }] },
+            { role: 'model', parts: [{ text: replyText }] }
+        ];
+        sessionHistoryMap.set(sessionId, nextHistory);
+    }
+
     return {
-        interaction_id: interaction.id || null,
-        model: GEMINI_MODEL,
-        reply: String(parsed.reply || '').trim() || rawText,
+        interaction_id: null,
+        model: usedModel,
+        reply: replyText,
         intent: String(parsed.intent || 'GENERAL_HELP').trim(),
         tool_title: String(parsed.tool_title || '').trim() || null,
         action_label: String(parsed.action_label || '').trim() || null,
